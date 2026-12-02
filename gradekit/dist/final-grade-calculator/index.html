@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Grade Calculator: What Do I Need on My Final Exam?</title>
+<meta name="description" content="Find out exactly what you need on your final exam to get the course grade you want. Enter your current grade, the final's weight and your target.">
+<link rel="canonical" href="https://gradekit.ca/final-grade-calculator/">
+<meta property="og:title" content="Final Grade Calculator: What Do I Need on My Final Exam?">
+<meta property="og:description" content="Find out exactly what you need on your final exam to get the course grade you want. Enter your current grade, the final's weight and your target.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gradekit.ca/final-grade-calculator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate what I need on my final exam?","acceptedAnswer":{"@type":"Answer","text":"Required final score = (target grade − current grade × (1 − final weight)) ÷ final weight. For example, with 78% going in, a final worth 40% and a target of 80%, you need (80 − 78 × 0.6) ÷ 0.4 = 83%."}},{"@type":"Question","name":"What should I enter as my current grade?","acceptedAnswer":{"@type":"Answer","text":"Your grade on everything except the final, as a percentage. If your course site shows a running grade that already accounts for weights, use that."}},{"@type":"Question","name":"What if I need more than 100%?","acceptedAnswer":{"@type":"Answer","text":"Then the target can't be reached on the final alone. Check whether your course has bonus marks, a curve, or a rule that lets the final replace a midterm."}}]}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="/">Grade<span>Kit</span></a>
+  <nav class="nav">
+    <a href="/gpa/">GPA</a>
+    <a href="/final-grade-calculator/">Final grade</a>
+    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
+    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a href="/schedule-to-calendar/">Schedule</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>Final grade calculator</h1>
+<p class="lede">Find out what you need on the final to finish the course with the grade you want.</p>
+<div class="calc">
+  <form class="card" id="final-form" onsubmit="return false">
+    <div class="field"><label for="f-current">Current grade (%)</label><input id="f-current" type="number" step="any" inputmode="decimal" placeholder="e.g. 78"><span class="hint">Your grade on everything except the final.</span></div>
+    <div class="field"><label for="f-weight">Final exam weight (%)</label><input id="f-weight" type="number" step="any" inputmode="decimal" placeholder="e.g. 40"></div>
+    <div class="field"><label for="f-target">Grade you want (%)</label><input id="f-target" type="number" step="any" inputmode="decimal" placeholder="e.g. 80"></div>
+    <table class="scale" id="f-table" style="margin-top:8px"></table>
+  </form>
+  <aside class="result" aria-live="polite">
+    <div class="label">You need on the final</div>
+    <div class="big" id="f-result">–</div>
+    <div class="note" id="f-note"></div>
+  </aside>
+</div>
+
+<div class="prose">
+<h2>How it works</h2>
+<p>Your final grade is a weighted mix of your current grade and your final exam score. If the final is worth <em>w</em>%, then:</p>
+<p><code>final grade = current × (1 − w) + exam × w</code></p>
+<p>Rearranging gives the score you need on the exam: <code>exam = (target − current × (1 − w)) ÷ w</code>.</p>
+<p>Not sure what your current grade is? Use the <a href="/weighted-grade-calculator/">weighted grade calculator</a> first.</p>
+<h2>Frequently asked questions</h2><details><summary>How do I calculate what I need on my final exam?</summary><p>Required final score = (target grade − current grade × (1 − final weight)) ÷ final weight. For example, with 78% going in, a final worth 40% and a target of 80%, you need (80 − 78 × 0.6) ÷ 0.4 = 83%.</p></details><details><summary>What should I enter as my current grade?</summary><p>Your grade on everything except the final, as a percentage. If your course site shows a running grade that already accounts for weights, use that.</p></details><details><summary>What if I need more than 100%?</summary><p>Then the target can't be reached on the final alone. Check whether your course has bonus marks, a curve, or a rule that lets the final replace a midterm.</p></details>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
+  <div>© 2026 GradeKit</div>
+</div></footer>
+<script src="/calc.js"></script><script src="/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>McGill GPA Calculator: CGPA on the 4.0 Scale (2026)</title>
+<meta name="description" content="Free McGill University GPA calculator using the official 4.0-point scale. Enter letter grades or percentages to get your term GPA and CGPA.">
+<link rel="canonical" href="https://gradekit.ca/gpa/mcgill/">
+<meta property="og:title" content="McGill GPA Calculator: CGPA on the 4.0 Scale (2026)">
+<meta property="og:description" content="Free McGill University GPA calculator using the official 4.0-point scale. Enter letter grades or percentages to get your term GPA and CGPA.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gradekit.ca/gpa/mcgill/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is CGPA calculated at McGill?","acceptedAnswer":{"@type":"Answer","text":"Each letter grade has a grade point value on McGill's 4.0-point scale. Multiply each course's grade points by its credits, add them up, and divide by your total credits."}},{"@type":"Question","name":"What is the highest possible GPA at McGill?","acceptedAnswer":{"@type":"Answer","text":"4.0. At McGill, the top grade (A) is worth 4 grade points."}},{"@type":"Question","name":"Can I calculate my cumulative CGPA with this?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter your current CGPA and the credits it's based on under \"So far\", then add this term's courses. The calculator combines them for you."}},{"@type":"Question","name":"Is this calculator official?","acceptedAnswer":{"@type":"Answer","text":"No. It uses McGill's published grading scale, but your official numbers are the ones on your transcript. Some faculties use their own rules."}}]}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="/">Grade<span>Kit</span></a>
+  <nav class="nav">
+    <a href="/gpa/">GPA</a>
+    <a href="/final-grade-calculator/">Final grade</a>
+    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
+    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a href="/schedule-to-calendar/">Schedule</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<div class="crumbs"><a href="/">Home</a> › <a href="/gpa/">GPA calculators</a> › McGill</div>
+<h1>McGill GPA Calculator</h1>
+<p class="lede">Work out your term and cumulative CGPA using McGill University's official 4.0-point scale. Your entries are saved in this browser only.</p>
+
+<div class="calc">
+  <div class="card">
+    <table class="inputs gpa-table">
+      <thead><tr><th>Course</th><th>Credits</th><th>Grade</th><th></th></tr></thead>
+      <tbody id="gpa-rows"></tbody>
+    </table>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="add-course">+ Add course</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+    </div>
+    <div class="prior">
+      <div class="field"><label for="prior-gpa">CGPA so far</label><input id="prior-gpa" type="number" step="any" inputmode="decimal" placeholder="optional"></div>
+      <div class="field"><label for="prior-credits">Credits completed</label><input id="prior-credits" type="number" step="any" inputmode="decimal" placeholder="optional"></div>
+    </div>
+  </div>
+  <aside class="result" aria-live="polite">
+    <div class="label">Cumulative CGPA</div>
+    <div class="big" id="res-cum">–</div>
+    <div class="row"><span>This term</span><strong id="res-term">–</strong></div>
+    <div class="row"><span>Total credits</span><strong id="res-credits">0</strong></div>
+    <div class="note" id="res-extra"></div>
+  </aside>
+</div>
+<script type="application/json" id="school-data">{"slug":"mcgill","short":"McGill","type":"gpa","scale":[["A",4,85,100],["A-",3.7,80,84],["B+",3.3,75,79],["B",3,70,74],["B-",2.7,65,69],["C+",2.3,60,64],["C",2,55,59],["D",1,50,54],["F",0,0,49]],"creditLabel":"Credits","defaultCredits":3,"truncate":true,"to4":null}</script>
+
+
+
+<div class="prose">
+<h2>McGill grading scale</h2>
+<table class="scale"><thead><tr><th>Letter</th><th>Grade points</th><th>Percentage</th></tr></thead><tbody><tr><td><strong>A</strong></td><td>4.0</td><td>85–100%</td></tr><tr><td><strong>A-</strong></td><td>3.7</td><td>80–84%</td></tr><tr><td><strong>B+</strong></td><td>3.3</td><td>75–79%</td></tr><tr><td><strong>B</strong></td><td>3.0</td><td>70–74%</td></tr><tr><td><strong>B-</strong></td><td>2.7</td><td>65–69%</td></tr><tr><td><strong>C+</strong></td><td>2.3</td><td>60–64%</td></tr><tr><td><strong>C</strong></td><td>2.0</td><td>55–59%</td></tr><tr><td><strong>D</strong></td><td>1.0</td><td>50–54%</td></tr><tr><td><strong>F</strong></td><td>0.0</td><td>0–49%</td></tr></tbody></table>
+<p class="source">Source: <a href="https://coursecatalogue.mcgill.ca/en/regulations/undergraduate/student-records/grading-gpa/" rel="nofollow noopener" target="_blank">McGill University official grading policy</a>. Last checked December 2026.</p>
+
+<h2>Things to know about McGill grades</h2>
+<ul><li>McGill uses a 4.0 scale with no A+. Your official grade is the letter grade, even if your instructor marks in percentages.</li><li>McGill truncates (does not round) GPAs to two decimals. A 3.596 shows as 3.59 on your transcript, and this calculator does the same.</li><li>A D or F stays in your CGPA even after you retake the course. J and KF count as 0; W, WF, WL and KK are excluded.</li><li>The Faculty of Law does not use this scale, and Engineering instructors may set their own percentage cut-offs.</li></ul>
+
+<h2>Worked example</h2>
+<p>Say you took three 3-credit courses and got A- (3.7), B (3) and A (4). Multiply each grade point by its credit weight, add them up and divide by total credits: (3.7×3 + 3×3 + 4×3) ÷ 9 = <strong>3.56</strong> (truncated, as McGill does).</p>
+
+<p>Want to know what you need on your final? Try the <a href="/final-grade-calculator/">final grade calculator</a>, or add up your coursework with the <a href="/weighted-grade-calculator/">weighted grade calculator</a>.</p>
+
+<h2>Frequently asked questions</h2><details><summary>How is CGPA calculated at McGill?</summary><p>Each letter grade has a grade point value on McGill's 4.0-point scale. Multiply each course's grade points by its credits, add them up, and divide by your total credits.</p></details><details><summary>What is the highest possible GPA at McGill?</summary><p>4.0. At McGill, the top grade (A) is worth 4 grade points.</p></details><details><summary>Can I calculate my cumulative CGPA with this?</summary><p>Yes. Enter your current CGPA and the credits it's based on under "So far", then add this term's courses. The calculator combines them for you.</p></details><details><summary>Is this calculator official?</summary><p>No. It uses McGill's published grading scale, but your official numbers are the ones on your transcript. Some faculties use their own rules.</p></details>
+</div>
+
+<h2>Other universities</h2><div class="grid"><a class="tile" href="/gpa/uoft/"><strong>U of T GPA calculator</strong><span>4.0-point scale</span></a><a class="tile" href="/gpa/mcmaster/"><strong>McMaster GPA calculator</strong><span>12-point scale</span></a><a class="tile" href="/gpa/carleton/"><strong>Carleton GPA calculator</strong><span>12-point scale</span></a><a class="tile" href="/gpa/uottawa/"><strong>uOttawa GPA calculator</strong><span>10-point scale</span></a><a class="tile" href="/gpa/york/"><strong>York GPA calculator</strong><span>9-point scale</span></a><a class="tile" href="/gpa/queens/"><strong>Queen's GPA calculator</strong><span>4.3-point scale</span></a><a class="tile" href="/gpa/concordia/"><strong>Concordia GPA calculator</strong><span>4.3-point scale</span></a><a class="tile" href="/gpa/ubc/"><strong>UBC average calculator</strong><span>Percentage average</span></a><a class="tile" href="/gpa/waterloo/"><strong>Waterloo average calculator</strong><span>Percentage average</span></a></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
+  <div>© 2026 GradeKit</div>
+</div></footer>
+<script src="/calc.js"></script><script src="/app.js"></script>
+
+</body>
+</html>

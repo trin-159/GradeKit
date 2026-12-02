@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R-Score Calculator (Cote R) for CEGEP Students</title>
+<meta name="description" content="Estimate your Quebec CEGEP R-score (cote R) from your grade, the class average and standard deviation. Includes IDGZ and IFGZ, plus a credit-weighted overall R-score.">
+<link rel="canonical" href="https://gradekit.ca/r-score-calculator/">
+<meta property="og:title" content="R-Score Calculator (Cote R) for CEGEP Students">
+<meta property="og:description" content="Estimate your Quebec CEGEP R-score (cote R) from your grade, the class average and standard deviation. Includes IDGZ and IFGZ, plus a credit-weighted overall R-score.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gradekit.ca/r-score-calculator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the R-score (cote R)?","acceptedAnswer":{"@type":"Answer","text":"The R-score (cote de rendement au collégial) is how Quebec universities rank CEGEP applicants. It adjusts your grade for how you did compared with your class and for the strength of your group."}},{"@type":"Question","name":"What is the R-score formula?","acceptedAnswer":{"@type":"Answer","text":"R = ((Z × IDGZ) + IFGZ + 5) × 5, where Z = (your grade − class average) ÷ class standard deviation. IDGZ measures how spread out your group's high-school results were, and IFGZ measures how strong your group was."}},{"@type":"Question","name":"Where do I find IDGZ and IFGZ?","acceptedAnswer":{"@type":"Answer","text":"Your college gets these values and usually doesn't publish them for each course. If you don't know them, leave IDGZ at 1 and IFGZ at 0 for an average-strength group. Your official R-score on Omnivox will be more accurate."}},{"@type":"Question","name":"What is a good R-score?","acceptedAnswer":{"@type":"Answer","text":"The average is about 25, and most R-scores fall between 15 and 35. Highly competitive programs like medicine typically need R-scores in the mid-30s or higher."}}]}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="/">Grade<span>Kit</span></a>
+  <nav class="nav">
+    <a href="/gpa/">GPA</a>
+    <a href="/final-grade-calculator/">Final grade</a>
+    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
+    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a href="/schedule-to-calendar/">Schedule</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>R-score calculator (cote R)</h1>
+<p class="lede">Estimate your CEGEP R-score for each course and overall. Hover over or tap a row to see its Z-score and R-score.</p>
+<div class="calc">
+  <div class="card r-table-wrap">
+    <table class="inputs"><thead><tr><th>Course</th><th>Grade</th><th>Avg</th><th>SD</th><th>IDGZ</th><th>IFGZ</th><th>Credits</th><th></th></tr></thead><tbody id="r-rows"></tbody></table>
+    <div class="btn-row"><button type="button" class="btn primary" id="r-add">+ Add course</button></div>
+  </div>
+  <aside class="result" aria-live="polite">
+    <div class="label">Estimated overall R-score</div>
+    <div class="big" id="r-result">–</div>
+    <div class="note">Weighted by credits. This is an estimate. Your official R-score comes from your college and the BCI, and it also accounts for failed courses and other adjustments.</div>
+  </aside>
+</div>
+
+<div class="prose">
+<h2>The formula</h2>
+<p><code>Z = (your grade − class average) ÷ standard deviation</code></p>
+<p><code>R = ((Z × IDGZ) + IFGZ + 5) × 5</code></p>
+<h2>Frequently asked questions</h2><details><summary>What is the R-score (cote R)?</summary><p>The R-score (cote de rendement au collégial) is how Quebec universities rank CEGEP applicants. It adjusts your grade for how you did compared with your class and for the strength of your group.</p></details><details><summary>What is the R-score formula?</summary><p>R = ((Z × IDGZ) + IFGZ + 5) × 5, where Z = (your grade − class average) ÷ class standard deviation. IDGZ measures how spread out your group's high-school results were, and IFGZ measures how strong your group was.</p></details><details><summary>Where do I find IDGZ and IFGZ?</summary><p>Your college gets these values and usually doesn't publish them for each course. If you don't know them, leave IDGZ at 1 and IFGZ at 0 for an average-strength group. Your official R-score on Omnivox will be more accurate.</p></details><details><summary>What is a good R-score?</summary><p>The average is about 25, and most R-scores fall between 15 and 35. Highly competitive programs like medicine typically need R-scores in the mid-30s or higher.</p></details>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
+  <div>© 2026 GradeKit</div>
+</div></footer>
+<script src="/calc.js"></script><script src="/app.js"></script>
+
+</body>
+</html>

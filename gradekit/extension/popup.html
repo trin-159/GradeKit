@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GradeKit</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <div class="logo">Grade<span>Kit</span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="course" aria-selected="true">Course</button>
+    <button role="tab" data-tab="final">Final</button>
+    <button role="tab" data-tab="gpa">GPA</button>
+  </nav>
+</header>
+
+<!-- Course grade (weighted) -->
+<section id="tab-course" role="tabpanel">
+  <div id="mc-import" class="import" hidden>
+    <label for="mc-course">From myCourses</label>
+    <div class="row-flex"><select id="mc-course"></select><button class="btn small" id="mc-load">Load</button></div>
+  </div>
+  <p id="mc-hint" class="hint">Tip: open a course's <strong>Grades</strong> page in myCourses and GradeKit fills this in for you.</p>
+  <table class="inputs"><thead><tr><th>Item</th><th>Score %</th><th>Weight %</th><th></th></tr></thead><tbody id="w-rows"></tbody></table>
+  <button class="btn ghost" id="w-add">+ Add item</button>
+  <div class="result">
+    <div><span class="label">Current grade</span><span class="big" id="w-result">–</span></div>
+    <div class="sub">Weight counted: <strong id="w-used">0%</strong></div>
+  </div>
+  <div class="field inline"><label for="w-target">Target</label><input id="w-target" type="number" inputmode="decimal" placeholder="e.g. 85"><span>%</span></div>
+  <p id="w-note" class="note"></p>
+</section>
+
+<!-- Final exam -->
+<section id="tab-final" role="tabpanel" hidden>
+  <div class="field"><label for="f-current">Current grade (%)</label><input id="f-current" type="number" inputmode="decimal" placeholder="e.g. 78"></div>
+  <div class="field"><label for="f-weight">Final exam weight (%)</label><input id="f-weight" type="number" inputmode="decimal" placeholder="e.g. 40"></div>
+  <div class="field"><label for="f-target">Grade you want (%)</label><input id="f-target" type="number" inputmode="decimal" placeholder="e.g. 80"></div>
+  <div class="result"><div><span class="label">You need on the final</span><span class="big" id="f-result">–</span></div></div>
+  <p id="f-note" class="note"></p>
+</section>
+
+<!-- GPA -->
+<section id="tab-gpa" role="tabpanel" hidden>
+  <div class="field"><label for="g-school">University</label><select id="g-school"></select></div>
+  <table class="inputs"><thead><tr><th id="g-cr-label">Credits</th><th>Grade</th><th></th></tr></thead><tbody id="g-rows"></tbody></table>
+  <button class="btn ghost" id="g-add">+ Add course</button>
+  <div class="row-flex prior">
+    <div class="field"><label for="g-prior">GPA so far</label><input id="g-prior" type="number" inputmode="decimal" placeholder="optional"></div>
+    <div class="field"><label for="g-prior-cr">Credits done</label><input id="g-prior-cr" type="number" inputmode="decimal" placeholder="optional"></div>
+  </div>
+  <div class="result">
+    <div><span class="label" id="g-label">Cumulative GPA</span><span class="big" id="g-result">–</span></div>
+    <div class="sub">This term: <strong id="g-term">–</strong></div>
+  </div>
+</section>
+
+<footer>
+  <a href="https://gradekit.ca/schedule-to-calendar/" target="_blank" id="site-link">Schedule → Google Calendar</a>
+  <a href="https://gradekit.ca/" target="_blank" id="site-home">gradekit.ca</a>
+</footer>
+<script src="schools.js"></script>
+<script src="calc.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

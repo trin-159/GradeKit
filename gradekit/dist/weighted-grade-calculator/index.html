@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weighted Grade Calculator: Find Your Current Course Grade</title>
+<meta name="description" content="Calculate your current grade in a course from assignment, quiz and exam scores and their weights. See what you need on the rest of the course to hit your target.">
+<link rel="canonical" href="https://gradekit.ca/weighted-grade-calculator/">
+<meta property="og:title" content="Weighted Grade Calculator: Find Your Current Course Grade">
+<meta property="og:description" content="Calculate your current grade in a course from assignment, quiz and exam scores and their weights. See what you need on the rest of the course to hit your target.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gradekit.ca/weighted-grade-calculator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate a weighted grade?","acceptedAnswer":{"@type":"Answer","text":"Multiply each score by its weight, add those up, then divide by the total weight. For example, 85% on assignments worth 30% and 72% on a midterm worth 30% gives (85×30 + 72×30) ÷ 60 = 78.5%."}},{"@type":"Question","name":"My weights don't add up to 100%. Is that OK?","acceptedAnswer":{"@type":"Answer","text":"Yes, while the course is still in progress. The calculator shows your grade on the work done so far, and how much weight is left."}}]}</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="/">Grade<span>Kit</span></a>
+  <nav class="nav">
+    <a href="/gpa/">GPA</a>
+    <a href="/final-grade-calculator/">Final grade</a>
+    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
+    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a href="/schedule-to-calendar/">Schedule</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>Weighted grade calculator</h1>
+<p class="lede">Enter each assessment's score and weight from your syllabus to see where you stand.</p>
+<div class="calc">
+  <div class="card">
+    <table class="inputs"><thead><tr><th>Assessment</th><th>Score %</th><th>Weight %</th><th></th></tr></thead><tbody id="w-rows"></tbody></table>
+    <div class="btn-row"><button type="button" class="btn primary" id="w-add">+ Add row</button></div>
+    <div class="prior"><div class="field"><label for="w-target">Target course grade (%)</label><input id="w-target" type="number" step="any" inputmode="decimal" placeholder="optional"></div></div>
+  </div>
+  <aside class="result" aria-live="polite">
+    <div class="label">Current grade</div>
+    <div class="big" id="w-result">–</div>
+    <div class="row"><span>Weight counted</span><strong id="w-used">0%</strong></div>
+    <div class="note" id="w-note"></div>
+  </aside>
+</div>
+
+<div class="prose"><h2>Frequently asked questions</h2><details><summary>How do I calculate a weighted grade?</summary><p>Multiply each score by its weight, add those up, then divide by the total weight. For example, 85% on assignments worth 30% and 72% on a midterm worth 30% gives (85×30 + 72×30) ÷ 60 = 78.5%.</p></details><details><summary>My weights don't add up to 100%. Is that OK?</summary><p>Yes, while the course is still in progress. The calculator shows your grade on the work done so far, and how much weight is left.</p></details></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
+  <div>© 2026 GradeKit</div>
+</div></footer>
+<script src="/calc.js"></script><script src="/app.js"></script>
+
+</body>
+</html>
