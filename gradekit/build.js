@@ -307,7 +307,7 @@ ${faqHtml(faqs)}
 // ---------- Minerva schedule -> calendar ----------
 {
   const faqs = [
-    ["Which Minerva page should I screenshot?", "Use Minerva's Student Detail Schedule: Student → Registration → Student Detail Schedule, then pick your term. It lists each class's days, times, room and date range as text, which reads far more reliably than the weekly grid."],
+    ["Which Minerva page should I screenshot?", "Either works: the weekly schedule grid (Student → Registration → Student Schedule by Day and Time), or the Student Detail Schedule list. For the grid, include the row of day names at the top, and if you can, pick a normal week rather than one with a makeup day."],
     ["Does my screenshot get uploaded anywhere?", "No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device."],
     ["Does it skip reading week and holidays?", "Yes. Classes are left out on McGill's reading breaks, holidays and closures, and makeup days follow the weekday McGill assigns them (for example, Thursday, December 3, 2026 follows a Monday schedule)."],
     ["How do I import the file into Google Calendar?", "On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as \"McGill Fall 2026\" first, so you can remove all the classes in one click if you need to."],
@@ -333,7 +333,7 @@ ${faqHtml(faqs)}
   <label class="step-label">2. Add your schedule</label>
   <div id="sched-drop" class="drop" tabindex="0" role="button" aria-label="Upload or paste a screenshot of your Minerva schedule">
     <strong>Paste a screenshot</strong> (Ctrl/⌘ + V) or click to upload
-    <span>Best results: Minerva → Student → Registration → <em>Student Detail Schedule</em></span>
+    <span>Works with Minerva's weekly schedule grid or the Student Detail Schedule. Include the day names in your screenshot.</span>
   </div>
   <input type="file" id="sched-file" accept="image/*" hidden>
   <img id="sched-preview" alt="Your schedule screenshot" hidden>
