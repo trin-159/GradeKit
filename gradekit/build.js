@@ -11,10 +11,6 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const pages = []; // for sitemap
-// Cache-busting: each asset URL carries a hash of its contents, so browsers fetch new code after every deploy.
-const crypto = require("crypto");
-const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(__dirname, "src", f))).digest("hex").slice(0, 8);
-const asset = (f) => `/${f}?v=${ver(f)}`;
 const maxLabel = (m) => (m < 5 ? m.toFixed(1) : String(m));
 
 function adSlot() {
@@ -52,7 +48,7 @@ function layout({ urlPath, title, description, body, faqs, scripts = true, extra
 <meta property="og:type" content="website">
 <meta property="og:url" content="${canonical}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="${asset("style.css")}">
+<link rel="stylesheet" href="/style.css">
 ${cfg.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ""}
 ${faqJsonLd(faqs)}
 </head>
@@ -75,7 +71,7 @@ ${body}
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© ${new Date().getFullYear()} ${esc(cfg.siteName)}</div>
 </div></footer>
-${scripts ? `<script src="${asset("calc.js")}"></script><script src="${asset("app.js")}"></script>` : ""}
+${scripts ? '<script src="/calc.js"></script><script src="/app.js"></script>' : ""}
 ${extraScripts}
 </body>
 </html>`;
@@ -323,7 +319,7 @@ ${faqHtml(faqs)}
     title: "Minerva Schedule to Google Calendar: McGill Class Schedule Export",
     description: `Turn a screenshot of your McGill Minerva schedule into Google Calendar events in seconds. Skips reading week and holidays and handles makeup days. Free, and runs in your browser.`,
     faqs,
-    extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="${asset("terms.js")}"></script><script src="${asset("schedule.js")}"></script><script src="${asset("schedule-app.js")}"></script>`,
+    extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="/terms.js"></script><script src="/schedule.js"></script><script src="/schedule-app.js"></script>`,
     body: `<div id="sched-app">
 <h1>Minerva schedule → Google Calendar</h1>
 <p class="lede">Paste a screenshot of your McGill schedule and get every class in your calendar, with reading week, holidays and makeup days handled for you. Works for ${esc(termList)}.</p>
@@ -383,10 +379,10 @@ ${faqHtml(faqs)}
 // ---------- Home ----------
 write("/", layout({
   urlPath: "/",
-  title: `${cfg.siteName}: The One-Stop Grade Calculator for Canadian University Students`,
-  description: "The one-stop grade calculator for Canadian university students: GPA on your school's official scale, what you need on your final, R-score and more. Free.",
-  body: `<h1>The one-stop grade calculator for Canadian university students.</h1>
-<p class="lede">McGill's 4.0, McMaster's 12-point, York's 9-point: every school grades differently, so GradeKit uses your school's official scale. Work out your GPA, find out what you need on the final, and put your Minerva schedule in Google Calendar. It's free, private and needs no sign-up.</p>
+  title: `${cfg.siteName}: Free GPA & Grade Calculators for Canadian Students`,
+  description: "Free, fast grade calculators: university GPA on each school's official scale, final exam grade needed, weighted course grade, and CEGEP R-score.",
+  body: `<h1>Grade calculators that use your school's actual rules.</h1>
+<p class="lede">Free, private and fast. Everything runs in your browser, with no sign-up.</p>
 <div class="grid">
   <a class="tile" href="/final-grade-calculator/"><strong>Final grade calculator</strong><span>What do I need on my final?</span></a>
   <a class="tile" href="/weighted-grade-calculator/"><strong>Weighted grade calculator</strong><span>What's my grade right now?</span></a>
