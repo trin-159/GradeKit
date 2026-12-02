@@ -32,7 +32,19 @@
       .replace(/[—–]/g, "-");
   }
 
-  const RE_TIME12 = /(\d{1,2}):(\d{2})\s*(am|pm)\s*-\s*(\d{1,2}):(\d{2})\s*(am|pm)/i;
+  const RE_TIME12 = /(\d{1,2}):(\d{2})\s*(am|pm)?\s*-\s*(\d{1,2}):(\d{2})\s*(am|pm)?/i;
+
+  // "1:35 pm-2:25" (OCR dropped the last "pm"): fill in the missing am/pm.
+  function timeRange(line) {
+    const t = line.match(RE_TIME12);
+    if (!t || (!t[3] && !t[6])) return null;
+    let a = t[3], b = t[6];
+    const h1 = Number(t[1]), h2 = Number(t[4]);
+    if (!b) b = a.toLowerCase() === "am" && (h2 === 12 || h2 < h1) ? "pm" : a;
+    if (!a) a = b.toLowerCase() === "pm" && h1 !== 12 && (h1 > h2 || h2 === 12) ? "am" : b;
+    const start = to24(t[1], t[2], a), end = to24(t[4], t[5], b);
+    return start < end ? { start, end, index: t.index, length: t[0].length } : null;
+  }
   const RE_TIME24 = /\b([01]\d|2[0-3]):?([0-5]\d)\s*-\s*([01]\d|2[0-3]):?([0-5]\d)\b/;
   const RE_DATES = /([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})\s*-\s*([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/;
   const RE_CODE = /\b([A-Z]{4})\s*-?\s*(\d{3}[A-Z]?\d?)\b(?:\s*-\s*(\d{3}))?/;
@@ -64,9 +76,9 @@
 
     for (const line of lines) {
       const code = line.match(RE_CODE);
-      const t12 = line.match(RE_TIME12);
+      const t12 = timeRange(line);
       const t24 = t12 ? null : line.match(RE_TIME24);
-      const t = t12 || t24;
+      const t = t12 ? { index: t12.index, 0: { length: t12.length } } : t24;
 
       if (code && !/^(Class|Lecture|Tutorial|Lab)/i.test(line)) {
         const before = line.slice(0, code.index).replace(/[-|\s]+$/, "").trim();
@@ -75,7 +87,7 @@
       if (!t) continue;
 
       let start, end;
-      if (t12) { start = to24(t12[1], t12[2], t12[3]); end = to24(t12[4], t12[5], t12[6]); }
+      if (t12) { start = t12.start; end = t12.end; }
       else { start = `${t24[1]}:${t24[2]}`; end = `${t24[3]}:${t24[4]}`; }
       if (start >= end) continue;
 
@@ -104,6 +116,140 @@
       });
     }
     return meetings;
+  }
+
+
+  // ---------- weekly grid (Minerva "Student Schedule by Day and Time") ----------
+  // OCR loses columns, so this works from word positions: find the weekday headers,
+  // put every word in the column under its header, rebuild each column's lines,
+  // then read the class blocks top to bottom.
+  const WEEKDAYS = [["mon", "MO"], ["tue", "TU"], ["wed", "WE"], ["thu", "TH"], ["fri", "FR"], ["sat", "SA"], ["sun", "SU"]];
+
+  const DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  function lev(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  const bestDay = (t) => {
+    let best = -1, dist = Infinity;
+    DAY_NAMES.forEach((n, i) => { const x = lev(t, n); if (x < dist) { dist = x; best = i; } });
+    return dist <= Math.max(2, Math.floor(DAY_NAMES[best].length / 2)) ? best : -1;
+  };
+
+  // The header row is the row holding the most weekday-looking words. OCR often garbles a
+  // few names ("Tusarday"), so days are assigned by fuzzy match and then by left-to-right order.
+  function findHeaders(words) {
+    const cands = words.map((w) => ({ w, t: w.text.toLowerCase().replace(/[^a-z]/g, "") }))
+      .filter((c) => c.t.length >= 5 && c.t.length <= 12);
+    let row = [];
+    for (const c of cands) {
+      const h = c.w.y1 - c.w.y0;
+      const same = cands.filter((o) => Math.abs((o.w.y0 + o.w.y1) / 2 - (c.w.y0 + c.w.y1) / 2) < h * 0.6);
+      const score = same.filter((o) => bestDay(o.t) >= 0).length;
+      if (score > row.filter((o) => bestDay(o.t) >= 0).length) row = same;
+    }
+    row = row.sort((a, b) => a.w.x0 - b.w.x0);
+    const idx = row.map((c) => bestDay(c.t));
+    const anchors = idx.filter((i) => i >= 0).length;
+    if (anchors < 3) return null;
+    // Keep the order consistent: walk left to right, each column is the next day after the previous one.
+    const firstKnown = idx.findIndex((i) => i >= 0);
+    let day = idx[firstKnown] - firstKnown;
+    const heads = [];
+    row.forEach((c, k) => {
+      const guess = idx[k];
+      const d = guess > day - 1 && guess >= 0 && (guess - day) <= 1 ? guess : day;
+      if (d >= 0 && d < 7) heads.push({ day: WEEKDAYS[d][1], x0: c.w.x0, y0: c.w.y0, y1: c.w.y1 });
+      day = d + 1;
+    });
+    return heads.length >= 3 ? heads : null;
+  }
+
+  function linesOf(words) {
+    const sorted = [...words].sort((a, b) => (a.y0 + a.y1) / 2 - (b.y0 + b.y1) / 2);
+    const lines = [];
+    for (const w of sorted) {
+      const yc = (w.y0 + w.y1) / 2, h = w.y1 - w.y0;
+      const line = lines.find((l) => Math.abs(l.yc - yc) < Math.max(h, l.h) * 0.55);
+      if (line) { line.words.push(w); line.h = Math.max(line.h, h); }
+      else lines.push({ yc, h, words: [w] });
+    }
+    return lines.sort((a, b) => a.yc - b.yc).map((l) => l.words.sort((a, b) => a.x0 - b.x0).map((w) => w.text).join(" "));
+  }
+
+  const RE_GRID_CODE = /\b([A-Z]{4})\s*(\d{3}[A-Z]?\d?)\s*[-–—]\s*(\d{3})\b/;
+
+  function parseGridColumn(lines, day) {
+    const blocks = [];
+    let cur = null;
+    for (const raw of lines) {
+      const line = clean(raw).replace(/\s+/g, " ").trim();
+      const code = line.match(RE_GRID_CODE);
+      if (code) {
+        cur = { code: `${code[1]} ${code[2]}`, section: code[3], day, start: null, end: null, loc: [], makeup: false, perWeek: null };
+        blocks.push(cur);
+        continue;
+      }
+      if (!cur) continue;
+      if (/make\s*-?\s*up/i.test(line)) { cur.makeup = true; continue; }
+      const pw = line.match(/\b(\d)\s*times?\b/i);
+      if (pw && !cur.start) cur.perWeek = Number(pw[1]);
+      const t = timeRange(line);
+      if (t && !cur.start) { cur.start = t.start; cur.end = t.end; continue; }
+      if (/times?\s+\d|hrs?\s*\/\s*wk|^\d{3,5}\b/i.test(line) && !cur.start) continue; // "3795 1 times 1 hr/wk"
+      if (cur.start && line.length > 1) cur.loc.push(line);
+    }
+    return blocks.filter((b) => b.start && b.start < b.end);
+  }
+
+  // words: [{text, x0, y0, x1, y1}] from the OCR engine
+  function parseGrid(words) {
+    const heads = findHeaders(words);
+    if (!heads) return null;
+    // Header text sits a little right of the cell text, so each column starts slightly left of its header.
+    const gaps = heads.slice(1).map((h, i) => h.x0 - heads[i].x0).sort((a, b) => a - b);
+    const gap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 100;
+    const pad = gap * 0.12;
+    const headerBottom = Math.max(...heads.map((h) => h.y1));
+    const cols = heads.map((h, i) => ({ day: h.day, from: h.x0 - pad, to: heads[i + 1] ? heads[i + 1].x0 - pad : Infinity, words: [] }));
+    for (const w of words) {
+      if (w.y0 <= headerBottom) continue;
+      const xc = w.x0 + Math.min((w.x1 - w.x0) / 2, 12); // left edge matters: cell text is left-aligned
+      const col = cols.find((c) => xc >= c.from && xc < c.to);
+      if (col) col.words.push(w);
+    }
+    const all = cols.flatMap((c) => parseGridColumn(linesOf(c.words), c.day));
+    // "Make up day" blocks show a weekday running another day's schedule; they aren't regular classes.
+    const makeupDays = [...new Set(all.filter((b) => b.makeup).map((b) => b.day))];
+    const blocks = all.filter((b) => !b.makeup);
+
+    // Same class on several days -> one meeting with several days.
+    const merged = new Map();
+    for (const b of blocks) {
+      const location = b.loc.join(" ").replace(/\s+/g, " ").trim();
+      const key = [b.code, b.section, b.start, b.end].join("|");
+      if (!merged.has(key)) merged.set(key, { code: b.code, title: "", section: b.section, type: "", days: [], start: b.start, end: b.end, location, from: null, to: null, perWeek: null });
+      const m = merged.get(key);
+      if (b.perWeek) m.perWeek = b.perWeek;
+      if (!m.days.includes(b.day)) m.days.push(b.day);
+      if (location.length > m.location.length) m.location = location;
+    }
+    // A screenshot of a week with a makeup day hides that weekday's own classes. If a class
+    // says it meets N times a week but we only saw it on fewer days, the missing day is the makeup day.
+    const order = WEEKDAYS.map((d) => d[1]);
+    return [...merged.values()].map((m) => {
+      let note = "";
+      if (m.perWeek && m.days.length < m.perWeek) {
+        const add = makeupDays.filter((d) => !m.days.includes(d)).slice(0, m.perWeek - m.days.length);
+        if (add.length) { m.days.push(...add); note = "added"; }
+        if (m.days.length < m.perWeek) note = "short";
+      }
+      const { perWeek, ...rest } = m;
+      return { ...rest, note, perWeek, days: m.days.sort((a, b) => order.indexOf(a) - order.indexOf(b)) };
+    });
   }
 
   // ---------- occurrences ----------
@@ -149,8 +295,9 @@
   }
 
   function eventTitle(m) {
-    const t = m.type && m.type !== "Lecture" ? ` (${m.type})` : "";
-    return (m.code || m.title || "Class") + t;
+    const t = m.type && !["Lecture", "Class"].includes(m.type) ? ` (${m.type})` : "";
+    const sec = m.section && (!m.type || m.type === "Class") ? "-" + m.section : "";
+    return (m.code ? m.code + sec : m.title || "Class") + t;
   }
 
   // One VEVENT per class meeting (simple and reliable across Google, Apple and Outlook).
@@ -193,7 +340,7 @@
     return out;
   }
 
-  const Schedule = { parseMinerva, occurrences, buildIcs, googleEvents, addDays, dow };
+  const Schedule = { parseMinerva, parseGrid, occurrences, buildIcs, googleEvents, addDays, dow };
   if (typeof module !== "undefined" && module.exports) module.exports = Schedule;
   else root.Schedule = Schedule;
 })(typeof window !== "undefined" ? window : globalThis);
