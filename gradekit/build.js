@@ -383,10 +383,10 @@ ${faqHtml(faqs)}
 // ---------- Home ----------
 write("/", layout({
   urlPath: "/",
-  title: `${cfg.siteName}: Free GPA & Grade Calculators for Canadian Students`,
-  description: "Free, fast grade calculators: university GPA on each school's official scale, final exam grade needed, weighted course grade, and CEGEP R-score.",
-  body: `<h1>Grade calculators that use your school's actual rules.</h1>
-<p class="lede">Free, private and fast. Everything runs in your browser, with no sign-up.</p>
+  title: `${cfg.siteName}: The One-Stop Grade Calculator for Canadian University Students`,
+  description: "The one-stop grade calculator for Canadian university students: GPA on your school's official scale, what you need on your final, R-score and more. Free.",
+  body: `<h1>The one-stop grade calculator for Canadian university students.</h1>
+<p class="lede">McGill's 4.0, McMaster's 12-point, York's 9-point: every school grades differently, so GradeKit uses your school's official scale. Work out your GPA, find out what you need on the final, and put your Minerva schedule in Google Calendar. It's free, private and needs no sign-up.</p>
 <div class="grid">
   <a class="tile" href="/final-grade-calculator/"><strong>Final grade calculator</strong><span>What do I need on my final?</span></a>
   <a class="tile" href="/weighted-grade-calculator/"><strong>Weighted grade calculator</strong><span>What's my grade right now?</span></a>
