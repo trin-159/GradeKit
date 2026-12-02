@@ -65,3 +65,20 @@ assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, count);
 assert.ok(ics.split("\r\n").every((l) => l.length <= 75));
 console.log("All schedule tests passed. Fall sample produces", count, "events");
 require("fs").writeFileSync("/tmp/sample.ics", ics);
+
+// Weekly grid: OCR word boxes from a real Minerva weekly screenshot (week with a Thursday makeup day).
+// The fixture holds a real student's schedule, so it is kept out of the public repo; the test skips without it.
+const fixture = require("path").join(__dirname, "fixtures/minerva-grid-words.json");
+if (!require("fs").existsSync(fixture)) { console.log("Grid fixture not present; skipping grid test"); process.exit(0); }
+const gridWords = require(fixture);
+const g = S.parseGrid(gridWords);
+const byCode = Object.fromEntries(g.map((m) => [m.code + "-" + m.section, m]));
+assert.equal(g.length, 6);
+assert.deepEqual(byCode["MATH 133-001"].days, ["MO", "WE", "FR"]);
+assert.deepEqual(byCode["MATH 141-002"].days, ["MO", "WE", "FR"]);
+assert.deepEqual(byCode["COMP 250-001"].days, ["TU", "TH"]); // Thursday filled in from "2 times" + makeup day
+assert.equal(byCode["COMP 250-001"].note, "added");
+assert.deepEqual(byCode["MATH 240-001"].days, ["TU", "TH"]);
+assert.equal(byCode["MATH 141-008"].start, "10:35");
+assert.equal(byCode["MATH 133-012"].end, "12:25");
+console.log("Grid parser tests passed");
