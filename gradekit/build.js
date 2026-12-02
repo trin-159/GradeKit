@@ -11,6 +11,10 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const pages = []; // for sitemap
+// Cache-busting: each asset URL carries a hash of its contents, so browsers fetch new code after every deploy.
+const crypto = require("crypto");
+const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(__dirname, "src", f))).digest("hex").slice(0, 8);
+const asset = (f) => `/${f}?v=${ver(f)}`;
 const maxLabel = (m) => (m < 5 ? m.toFixed(1) : String(m));
 
 function adSlot() {
@@ -48,7 +52,7 @@ function layout({ urlPath, title, description, body, faqs, scripts = true, extra
 <meta property="og:type" content="website">
 <meta property="og:url" content="${canonical}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="${asset("style.css")}">
 ${cfg.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ""}
 ${faqJsonLd(faqs)}
 </head>
@@ -71,7 +75,7 @@ ${body}
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© ${new Date().getFullYear()} ${esc(cfg.siteName)}</div>
 </div></footer>
-${scripts ? '<script src="/calc.js"></script><script src="/app.js"></script>' : ""}
+${scripts ? `<script src="${asset("calc.js")}"></script><script src="${asset("app.js")}"></script>` : ""}
 ${extraScripts}
 </body>
 </html>`;
@@ -319,7 +323,7 @@ ${faqHtml(faqs)}
     title: "Minerva Schedule to Google Calendar: McGill Class Schedule Export",
     description: `Turn a screenshot of your McGill Minerva schedule into Google Calendar events in seconds. Skips reading week and holidays and handles makeup days. Free, and runs in your browser.`,
     faqs,
-    extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="/terms.js"></script><script src="/schedule.js"></script><script src="/schedule-app.js"></script>`,
+    extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="${asset("terms.js")}"></script><script src="${asset("schedule.js")}"></script><script src="${asset("schedule-app.js")}"></script>`,
     body: `<div id="sched-app">
 <h1>Minerva schedule → Google Calendar</h1>
 <p class="lede">Paste a screenshot of your McGill schedule and get every class in your calendar, with reading week, holidays and makeup days handled for you. Works for ${esc(termList)}.</p>
