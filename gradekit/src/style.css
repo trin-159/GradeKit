@@ -135,7 +135,7 @@ body.ads-off .ad-slot { display: none; }
 .sched-status:empty { display: none; }
 .hint { color: var(--muted); font-size: 14px; }
 .sched-table td { white-space: nowrap; }
-.sched-table .code { min-width: 96px; }
+.sched-table .code { min-width: 128px; }
 .sched-table .loc { min-width: 110px; }
 .sched-table input[type="time"] { min-width: 104px; }
 .days { display: flex; gap: 3px; }
@@ -144,4 +144,6 @@ body.ads-off .ad-slot { display: none; }
 .day input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .day input:focus-visible + span { outline: 2px solid var(--accent); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.sched-table .type { min-width: 118px; }
+.sched-table .type { min-width: 100px; }
+.sched-table tr.check-row td { background: #fff6d6; }
+@media (prefers-color-scheme: dark) { .sched-table tr.check-row td { background: #3a3317; } }
