@@ -39,14 +39,16 @@
   function addRow(m = {}) {
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><input class="code" value="${esc(m.code)}" placeholder="COMP 202" aria-label="Course"></td>
-      <td><select class="type" aria-label="Type">${["Lecture", "Tutorial", "Laboratory", "Conference", "Seminar"].map((t) => `<option ${t === (m.type || "Lecture") ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td><input class="code" value="${esc(m.code ? m.code + (m.section ? "-" + m.section : "") : "")}" placeholder="COMP 202" aria-label="Course"></td>
+      <td><select class="type" aria-label="Type">${["Class", "Lecture", "Tutorial", "Laboratory", "Conference", "Seminar"].map((t) => `<option ${t === (m.type || "Class") ? "selected" : ""}>${t}</option>`).join("")}</select></td>
       <td class="days">${DAYS.map(([k, l]) => `<label class="day"><input type="checkbox" value="${k}" ${m.days && m.days.includes(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}</td>
       <td><input class="start" type="time" value="${esc(m.start)}" aria-label="Start time"></td>
       <td><input class="end" type="time" value="${esc(m.end)}" aria-label="End time"></td>
       <td><input class="loc" value="${esc(m.location)}" placeholder="Room" aria-label="Location"></td>
       <td><button type="button" class="icon-btn remove" aria-label="Remove">×</button></td>`;
-    tr.dataset.title = m.title || ""; tr.dataset.section = m.section || "";
+    tr.dataset.title = m.title || ""; tr.dataset.section = ""; // section is shown in the course box
+    if (m.section) tr.dataset.sectionLabel = "Section " + m.section;
+    if (m.note) tr.classList.add("check-row");
     tr.dataset.from = m.from || ""; tr.dataset.to = m.to || "";
     rows.appendChild(tr);
   }
@@ -75,9 +77,15 @@
     ms.forEach(addRow);
     $("#sched-review").hidden = false;
     update();
+    const added = ms.filter((m) => m.note === "added").map((m) => m.code + (m.section ? "-" + m.section : ""));
+    const short = ms.filter((m) => m.note === "short").map((m) => m.code + (m.section ? "-" + m.section : ""));
+    let extra = "";
+    if (added.length) extra += ` This week has a makeup day, which hides some regular classes, so we filled in the missing day for ${added.join(", ")}.`;
+    if (short.length) extra += ` ${short.join(", ")} meet${short.length > 1 ? "" : "s"} more often than we could see. Tick the missing days.`;
+    if (added.length || short.length) extra += " Highlighted rows are worth a second look.";
     status.textContent = ms.length
-      ? `Found ${ms.length} class meeting${ms.length > 1 ? "s" : ""} from your ${source}. Check them below, then export.`
-      : `Couldn't find any classes in that ${source}. Use Minerva's Student Detail Schedule page, try a clearer screenshot, or add your classes by hand below.`;
+      ? `Found ${ms.length} class${ms.length > 1 ? "es" : ""} from your ${source}. Check them below, then export.${extra}`
+      : `Couldn't find any classes in that ${source}. Try a screenshot of Minerva's weekly schedule or Student Detail Schedule that includes the day names, or add your classes by hand below.`;
     if (ms.length) $("#sched-review").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -165,10 +173,14 @@
         logger: (m) => { if (m.status === "recognizing text") status.textContent = `Reading your screenshot… ${Math.round(m.progress * 100)}%`; },
       });
       await worker.setParameters({ preserve_interword_spaces: "1", tessedit_pageseg_mode: "6" });
-      const { data } = await worker.recognize(preprocess(img));
+      const { data } = await worker.recognize(preprocess(img), {}, { text: true, blocks: true });
       await worker.terminate();
       $("#sched-text").value = data.text;
-      loadMeetings(Schedule.parseMinerva(data.text), "screenshot");
+      // Weekly grid screenshots need word positions (which column = which day); list views read as text.
+      const words = [];
+      for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const w of l.words || []) words.push({ text: w.text, ...w.bbox });
+      const grid = Schedule.parseGrid(words);
+      loadMeetings(grid && grid.length ? grid : Schedule.parseMinerva(data.text), "screenshot");
     } catch (e) {
       status.textContent = "Something went wrong reading the image: " + e.message;
     }
