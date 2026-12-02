@@ -2,8 +2,8 @@
 module.exports = {
   siteName: "GradeKit",
   // Your real domain, no trailing slash. Used for canonical links and the sitemap.
-  siteUrl: "https://gradekit.ca",
-  contactEmail: "hello@gradekit.ca",
+  siteUrl: "https://gradekit.org",
+  contactEmail: "hello@gradekit.org",
   // Paste your AdSense publisher id (ca-pub-XXXXXXXXXXXXXXXX) once you're approved.
   // Leave empty and the site shows no ads and loads no ad scripts.
   adsenseClient: "",
