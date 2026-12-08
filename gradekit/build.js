@@ -54,7 +54,7 @@ function layout({ urlPath, title, description, body, faqs, scripts = true, extra
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%235c3d24'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f7ecdc' stroke-width='2'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-weight='700' font-size='12' text-anchor='middle' fill='%23f7ecdc'%3EA+%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#5c3d24">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="${asset("style.css")}">
 ${cfg.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ""}
 ${faqJsonLd(faqs)}
