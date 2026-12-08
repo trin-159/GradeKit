@@ -11,6 +11,10 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const pages = []; // for sitemap
+// Cache-busting: each asset URL carries a hash of its contents, so browsers fetch new code after every deploy.
+const crypto = require("crypto");
+const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(__dirname, "src", f))).digest("hex").slice(0, 8);
+const asset = (f) => `/${f}?v=${ver(f)}`;
 const maxLabel = (m) => (m < 5 ? m.toFixed(1) : String(m));
 
 function adSlot() {
@@ -47,23 +51,23 @@ function layout({ urlPath, title, description, body, faqs, scripts = true, extra
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${canonical}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%235c3d24'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f7ecdc' stroke-width='2'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-weight='700' font-size='12' text-anchor='middle' fill='%23f7ecdc'%3EA+%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#5c3d24">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="${asset("style.css")}">
 ${cfg.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ""}
 ${faqJsonLd(faqs)}
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap">
-  <a class="logo" href="/">Grade<span>Kit</span></a>
-  <nav class="nav">
-    <a href="/gpa/">GPA</a>
-    <a href="/final-grade-calculator/">Final grade</a>
-    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
-    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
-    <a href="/schedule-to-calendar/">Schedule</a>
+  <a class="logo" href="/"><span class="mark" aria-hidden="true">A+</span>GradeKit</a>
+  <nav class="nav" aria-label="Main">
+${[["/gpa/","GPA",""],["/final-grade-calculator/","Final grade",""],["/weighted-grade-calculator/","Weighted grade","hide-sm"],["/r-score-calculator/","R-score","hide-sm"],["/schedule-to-calendar/","Schedule",""],["/account/","Account","account-link"]].map(([h,l,c]) => `    <a${c ? ` class="${c}"` : ""} href="${h}"${urlPath.startsWith(h) ? ' aria-current="page"' : ""}>${l}</a>`).join("\n")}
   </nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
@@ -71,7 +75,7 @@ ${body}
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© ${new Date().getFullYear()} ${esc(cfg.siteName)}</div>
 </div></footer>
-${scripts ? '<script src="/calc.js"></script><script src="/app.js"></script>' : ""}
+${scripts ? `<script src="${asset("calc.js")}"></script><script src="${asset("app.js")}"></script>` : ""}
 ${extraScripts}
 </body>
 </html>`;
@@ -319,7 +323,7 @@ ${faqHtml(faqs)}
     title: "Minerva Schedule to Google Calendar: McGill Class Schedule Export",
     description: `Turn a screenshot of your McGill Minerva schedule into Google Calendar events in seconds. Skips reading week and holidays and handles makeup days. Free, and runs in your browser.`,
     faqs,
-    extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="/terms.js"></script><script src="/schedule.js"></script><script src="/schedule-app.js"></script>`,
+    extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="${asset("terms.js")}"></script><script src="${asset("schedule.js")}"></script><script src="${asset("schedule-app.js")}"></script>`,
     body: `<div id="sched-app">
 <h1>Minerva schedule → Google Calendar</h1>
 <p class="lede">Paste a screenshot of your McGill schedule and get every class in your calendar, with reading week, holidays and makeup days handled for you. Works for ${esc(termList)}.</p>
@@ -379,16 +383,16 @@ ${faqHtml(faqs)}
 // ---------- Home ----------
 write("/", layout({
   urlPath: "/",
-  title: `${cfg.siteName}: Free GPA & Grade Calculators for Canadian Students`,
-  description: "Free, fast grade calculators: university GPA on each school's official scale, final exam grade needed, weighted course grade, and CEGEP R-score.",
-  body: `<h1>Grade calculators that use your school's actual rules.</h1>
-<p class="lede">Free, private and fast. Everything runs in your browser, with no sign-up.</p>
-<div class="grid">
-  <a class="tile" href="/final-grade-calculator/"><strong>Final grade calculator</strong><span>What do I need on my final?</span></a>
-  <a class="tile" href="/weighted-grade-calculator/"><strong>Weighted grade calculator</strong><span>What's my grade right now?</span></a>
-  <a class="tile" href="/r-score-calculator/"><strong>R-score calculator</strong><span>Cote R for CEGEP students</span></a>
-  <a class="tile" href="/schedule-to-calendar/"><strong>Schedule → Google Calendar</strong><span>Screenshot your Minerva schedule</span></a>
-  <a class="tile" href="/gpa/"><strong>GPA by university</strong><span>${SCHOOLS.length} Canadian schools</span></a>
+  title: `${cfg.siteName}: The One-Stop Grade Calculator for Canadian University Students`,
+  description: "The one-stop grade calculator for Canadian university students: GPA on your school's official scale, what you need on your final, R-score and more. Free.",
+  body: `<h1>The one-stop grade calculator for Canadian university students.</h1>
+<p class="lede">McGill's 4.0, McMaster's 12-point, York's 9-point: every school grades differently, so GradeKit uses your school's official scale. Work out your GPA, find out what you need on the final, and put your Minerva schedule in Google Calendar. It's free, private and needs no sign-up.</p>
+<div class="grid tools">
+  <a class="tile" href="/final-grade-calculator/"><em class="call">FINAL</em><strong>Final grade calculator</strong><span>What do I need on my final?</span></a>
+  <a class="tile" href="/weighted-grade-calculator/"><em class="call">WEIGHTED</em><strong>Weighted grade calculator</strong><span>What's my grade right now?</span></a>
+  <a class="tile" href="/r-score-calculator/"><em class="call">CEGEP · COTE R</em><strong>R-score calculator</strong><span>Cote R for CEGEP students</span></a>
+  <a class="tile" href="/schedule-to-calendar/"><em class="call">MINERVA → .ICS</em><strong>Schedule → Google Calendar</strong><span>Screenshot your Minerva schedule</span></a>
+  <a class="tile" href="/gpa/"><em class="call">GPA · ${SCHOOLS.length} SCHOOLS</em><strong>GPA by university</strong><span>${SCHOOLS.length} Canadian schools</span></a>
 </div>
 <h2>GPA calculator for your university</h2>
 <input class="search" id="school-search" type="search" placeholder="Search your university…" aria-label="Search universities">
@@ -404,7 +408,9 @@ write("/about/", layout({
 write("/privacy/", layout({
   urlPath: "/privacy/", title: `Privacy Policy | ${cfg.siteName}`, description: `Privacy policy for ${cfg.siteName}.`, scripts: false,
   body: `<div class="prose"><h1>Privacy policy</h1>
-<p>All calculations happen in your browser. The grades you enter are saved only in your browser's local storage, so the calculator remembers them next time. They're never sent to our servers.</p>
+<p>All calculations happen in your browser. The grades you enter are saved in your browser's local storage, so the calculator remembers them next time. Without an account, they're never sent to our servers.</p>
+<h2>Accounts</h2>
+<p>An account is optional. If you create one, we store your email address and, only when you press "Save to my account", the grades you entered in the calculators, so you can load them on another device. Accounts are run on Supabase, which stores this data for us. You can delete your account and its data at any time by emailing <a href="mailto:${cfg.contactEmail}">${cfg.contactEmail}</a>. Your schedule screenshots are never stored, with or without an account.</p>
 <h2>Schedule to calendar tool</h2>
 <p>Screenshots and schedule text you add on the schedule page are read inside your browser and are never uploaded. If you choose "Add to Google Calendar", the site asks Google for permission to create events in your calendar. It only creates your class events and doesn't read or store your other calendar data.</p>
 <h2>GradeKit Chrome extension</h2>
@@ -421,8 +427,37 @@ fs.writeFileSync(path.join(OUT, "404.html"), layout({
   body: `<h1>Page not found</h1><p class="lede">That page doesn't exist. Try the <a href="/">home page</a>.</p>`,
 }));
 
+// ---------- Account ----------
+write("/account/", layout({
+  urlPath: "/account/", title: `Your account | ${cfg.siteName}`, description: `Sign in to ${cfg.siteName} with your email to keep your grades on every device.`, scripts: false,
+  body: `<h1>Your account</h1>
+<p class="lede">Every calculator works without an account. Sign in with your email to keep your grades on your phone and laptop. No password: we email you a link.</p>
+<div class="card auth-box" id="auth">
+  <div id="auth-off"><p><strong>Accounts open soon.</strong> Until then, your grades stay saved in this browser.</p></div>
+  <div id="auth-out" hidden>
+    <form id="signin-form">
+      <div class="field"><label for="signin-email">Email</label><input id="signin-email" type="email" autocomplete="email" required placeholder="you@mail.mcgill.ca"></div>
+      <button class="btn primary" id="signin-btn" type="submit">Email me a sign-in link</button>
+      <p class="msg" id="signin-msg" aria-live="polite"></p>
+    </form>
+  </div>
+  <div id="auth-in" hidden>
+    <p>Signed in as <strong id="auth-email"></strong></p>
+    <p class="hint" id="sync-state"></p>
+    <div class="btn-row">
+      <button class="btn primary" id="save-btn" type="button">Save this browser's grades to my account</button>
+      <button class="btn" id="load-btn" type="button">Load my saved grades here</button>
+    </div>
+    <p class="msg" id="sync-msg" aria-live="polite"></p>
+    <div class="btn-row"><button class="btn" id="signout-btn" type="button">Sign out</button></div>
+  </div>
+</div>
+<p class="source" style="margin-top:18px">What we store is in the <a href="/privacy/">privacy policy</a>.</p>`,
+  extraScripts: `<script>window.GK_AUTH=${JSON.stringify({ url: cfg.supabaseUrl || "", key: cfg.supabaseAnonKey || "" })}</script>${cfg.supabaseUrl ? '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>' : ""}<script src="${asset("account.js")}"></script>`,
+}), "0.3");
+
 // ---------- Static assets, sitemap, robots ----------
-for (const f of ["style.css", "calc.js", "app.js", "terms.js", "schedule.js", "schedule-app.js"]) fs.copyFileSync(path.join(__dirname, "src", f), path.join(OUT, f));
+for (const f of ["style.css", "calc.js", "app.js", "terms.js", "schedule.js", "schedule-app.js", "account.js"]) fs.copyFileSync(path.join(__dirname, "src", f), path.join(OUT, f));
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
