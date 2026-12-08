@@ -4,6 +4,7 @@ const path = require("path");
 const cfg = require("./config");
 const { SCHOOLS } = require("./src/schools");
 const { TERMS } = require("./src/terms");
+const { GUIDES } = require("./src/guides");
 
 const OUT = path.join(__dirname, "dist");
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -38,16 +39,17 @@ function faqHtml(faqs) {
   return `<h2>Frequently asked questions</h2>` + faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("");
 }
 
-function layout({ urlPath, title, description, body, faqs, scripts = true, extraScripts = "" }) {
+function layout({ urlPath, title, description, body, faqs, scripts = true, extraScripts = "", lang = "en", alternates = [], jsonld = "" }) {
   const canonical = cfg.siteUrl + urlPath;
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
+${alternates.map(([hl, u]) => `<link rel="alternate" hreflang="${hl}" href="${cfg.siteUrl + u}">`).join("\n")}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
@@ -60,6 +62,7 @@ function layout({ urlPath, title, description, body, faqs, scripts = true, extra
 <script>if(/access_token=|error_description=/.test(location.hash)&&location.pathname!=="/account/")location.replace("/account/"+location.hash)</script>
 ${cfg.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ""}
 ${faqJsonLd(faqs)}
+${jsonld}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -73,7 +76,7 @@ ${[["/gpa/","GPA",""],["/final-grade-calculator/","Final grade",""],["/weighted-
 ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
-  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/guides/">Guides</a><a href="/fr/cote-r/">Cote R (français)</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© ${new Date().getFullYear()} ${esc(cfg.siteName)}</div>
 </div></footer>
@@ -283,11 +286,12 @@ ${adSlot()}
   ];
   write("/r-score-calculator/", layout({
     urlPath: "/r-score-calculator/",
+    alternates: [["en", "/r-score-calculator/"], ["fr", "/fr/cote-r/"]],
     title: "R-Score Calculator (Cote R) for CEGEP Students",
     description: "Estimate your Quebec CEGEP R-score (cote R) from your grade, the class average and standard deviation. Includes IDGZ and IFGZ, plus a credit-weighted overall R-score.",
     faqs,
     body: `<h1>R-score calculator (cote R)</h1>
-<p class="lede">Estimate your CEGEP R-score for each course and overall. Hover over or tap a row to see its Z-score and R-score.</p>
+<p class="lede">Estimate your CEGEP R-score for each course and overall. Hover over or tap a row to see its Z-score and R-score. <a href="/fr/cote-r/" hreflang="fr" lang="fr">En français</a></p>
 <div class="calc">
   <div class="card r-table-wrap">
     <table class="inputs"><thead><tr><th>Course</th><th>Grade</th><th>Avg</th><th>SD</th><th>IDGZ</th><th>IFGZ</th><th>Credits</th><th></th></tr></thead><tbody id="r-rows"></tbody></table>
@@ -309,6 +313,69 @@ ${faqHtml(faqs)}
   }), "0.8");
 }
 
+
+// ---------- Cote R (français) ----------
+{
+  const faqs = [
+    ["Qu'est-ce que la cote R?", "La cote R, ou cote de rendement au collégial (CRC), sert aux universités québécoises à comparer les candidats qui viennent du cégep. Elle tient compte de ta note par rapport à ton groupe, de la force du groupe et de sa dispersion."],
+    ["Quelle est la formule de la cote R?", "CRC = ((Z × IDGZ) + IFGZ + 5) × 5, où Z = (ta note − moyenne du groupe) ÷ écart-type du groupe. L'IFGZ est l'indicateur de la force du groupe et l'IDGZ, l'indicateur de la dispersion du groupe."],
+    ["Où trouver l'IDGZ et l'IFGZ?", "Ton cégep reçoit ces valeurs, mais elles ne sont habituellement pas publiées pour chaque cours. Si tu ne les connais pas, laisse l'IDGZ à 1 et l'IFGZ à 0, ce qui correspond à un groupe de force moyenne. Ta cote R officielle, dans Omnivox, sera plus précise."],
+    ["Les échecs comptent-ils?", "Oui. Les cours échoués sont aussi transformés en cote R et entrent dans ta moyenne, avec des règles de pondération particulières. Ce calculateur ne les applique pas."],
+  ];
+  write("/fr/cote-r/", layout({
+    urlPath: "/fr/cote-r/",
+    lang: "fr",
+    alternates: [["en", "/r-score-calculator/"], ["fr", "/fr/cote-r/"]],
+    title: "Calculateur de cote R (CRC) pour les cégépiens",
+    description: "Calcule ta cote R (cote de rendement au collégial) à partir de ta note, de la moyenne et de l'écart-type du groupe, avec l'IDGZ et l'IFGZ. Cote R globale pondérée par les unités. Gratuit.",
+    faqs,
+    body: `<h1>Calculateur de cote R</h1>
+<p class="lede">Estime ta cote R pour chaque cours et ta cote R globale. Survole ou touche une ligne pour voir sa cote Z et sa cote R. <a href="/r-score-calculator/" hreflang="en" lang="en">In English</a></p>
+<div class="calc">
+  <div class="card r-table-wrap">
+    <table class="inputs"><thead><tr><th>Cours</th><th>Note</th><th>Moy.</th><th>É.-T.</th><th>IDGZ</th><th>IFGZ</th><th>Unités</th><th></th></tr></thead><tbody id="r-rows"></tbody></table>
+    <div class="btn-row"><button type="button" class="btn primary" id="r-add">+ Ajouter un cours</button></div>
+  </div>
+  <aside class="result" aria-live="polite">
+    <div class="label">Cote R globale estimée</div>
+    <div class="big" id="r-result">–</div>
+    <div class="note">Pondérée par les unités. C'est une estimation : ta cote R officielle est calculée par le ministère et tient compte des échecs et d'autres ajustements.</div>
+  </aside>
+</div>
+${adSlot()}
+<div class="prose">
+<h2>La formule</h2>
+<p><code>Z = (ta note − moyenne du groupe) ÷ écart-type</code></p>
+<p><code>CRC = ((Z × IDGZ) + IFGZ + 5) × 5</code></p>
+<h2>Un exemple</h2>
+<p>Tu as 85 % dans un cours où la moyenne est de 75 % et l'écart-type de 8. Ta cote Z est (85 − 75) ÷ 8 = 1,25. Dans un groupe moyen (IDGZ = 1, IFGZ = 0) : CRC = (1,25 + 0 + 5) × 5 = <strong>31,25</strong>. Dans un groupe plus fort, avec un IFGZ de 0,3, la même note donne (1,25 + 0,3 + 5) × 5 = 32,75.</p>
+${faqHtml(faqs).replace("Frequently asked questions", "Questions fréquentes")}
+</div>`,
+  }), "0.8");
+}
+
+// ---------- Guides ----------
+{
+  const today = "2026-12-08";
+  for (const g of GUIDES) {
+    const jsonld = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, datePublished: today, dateModified: today, author: { "@type": "Organization", name: cfg.siteName }, publisher: { "@type": "Organization", name: cfg.siteName } })}</script>`;
+    write(`/guides/${g.slug}/`, layout({
+      urlPath: `/guides/${g.slug}/`, title: `${g.title} | ${cfg.siteName}`, description: g.description, scripts: false, jsonld,
+      body: `<div class="crumbs"><a href="/">Home</a> › <a href="/guides/">Guides</a></div>
+<article class="prose guide"><h1>${esc(g.title)}</h1>
+${g.body()}
+${adSlot()}
+<h2>More guides</h2><ul>${GUIDES.filter((x) => x !== g).map((x) => `<li><a href="/guides/${x.slug}/">${esc(x.short)}</a></li>`).join("")}</ul>
+</article>`,
+    }), "0.7");
+  }
+  write("/guides/", layout({
+    urlPath: "/guides/", title: `Grade and GPA Guides for Canadian University Students | ${cfg.siteName}`,
+    description: "Plain-language guides to GPA, weighted grades, final exam math, the cote R and getting your class schedule into Google Calendar.", scripts: false,
+    body: `<h1>Guides</h1><p class="lede">How the numbers on your transcript are actually calculated, in plain language.</p>
+<div class="grid">${GUIDES.map((g) => `<a class="tile" href="/guides/${g.slug}/"><strong>${esc(g.short)}</strong><span>${esc(g.description)}</span></a>`).join("")}</div>`,
+  }), "0.6");
+}
 
 // ---------- Minerva schedule -> calendar ----------
 {
@@ -410,6 +477,7 @@ write("/", layout({
   <a class="tile" href="/schedule-to-calendar/"><em class="call">TIMETABLE → .ICS</em><strong>Schedule → Google Calendar</strong><span>Screenshot your class schedule</span></a>
   <a class="tile" href="/gpa/"><em class="call">GPA · ${SCHOOLS.length} SCHOOLS</em><strong>GPA by university</strong><span>${SCHOOLS.length} Canadian schools</span></a>
 </div>
+<p class="source" style="margin-top:14px">New to this? Start with <a href="/guides/how-to-calculate-gpa/">how GPA is calculated</a> or <a href="/guides/canadian-gpa-scales-compared/">how Canadian GPA scales compare</a>. <a href="/guides/">All guides</a></p>
 <h2>GPA calculator for your university</h2>
 <input class="search" id="school-search" type="search" placeholder="Search your university…" aria-label="Search universities">
 <div class="grid">${schoolTiles}</div>`,

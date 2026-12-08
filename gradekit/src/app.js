@@ -164,7 +164,7 @@
         <td><input type="text" class="name" placeholder="e.g. Midterm" aria-label="Assessment" value="${(d.name ?? "").replace(/"/g, "&quot;")}"></td>
         <td><input type="number" class="score" inputmode="decimal" step="any" placeholder="%" aria-label="Score (%)" value="${d.score ?? ""}"></td>
         <td><input type="number" class="weight" inputmode="decimal" step="any" placeholder="%" aria-label="Weight (%)" value="${d.weight ?? ""}"></td>
-        <td><button type="button" class="icon-btn remove" aria-label="Remove">×</button></td>`;
+        <td><button type="button" class="icon-btn remove" aria-label="${fr ? "Retirer" : "Remove"}">×</button></td>`;
       tbody.appendChild(tr);
     }
     function compute() {
@@ -200,12 +200,16 @@
     const tbody = $("#r-rows");
     if (!tbody) return;
     const fields = ["name", "grade", "avg", "sd", "idgz", "ifgz", "credits"];
-    const ph = { name: "Course", grade: "Your %", avg: "Class avg", sd: "Std dev", idgz: "IDGZ", ifgz: "IFGZ", credits: "Credits" };
+    const fr = document.documentElement.lang === "fr";
+    const ph = fr
+      ? { name: "Cours", grade: "Ta note", avg: "Moyenne", sd: "Écart-type", idgz: "IDGZ", ifgz: "IFGZ", credits: "Unités" }
+      : { name: "Course", grade: "Your %", avg: "Class avg", sd: "Std dev", idgz: "IDGZ", ifgz: "IFGZ", credits: "Credits" };
+    const show = (x) => (fr ? fmt(x).replace(".", ",") : fmt(x));
     function addRow(d = {}) {
       const tr = el("tr");
       tr.innerHTML = fields.map((f) =>
         `<td><input ${f === "name" ? 'type="text"' : 'type="number" step="any" inputmode="decimal"'} class="${f}" placeholder="${ph[f]}" aria-label="${ph[f]}" value="${d[f] ?? (f === "idgz" ? 1 : f === "ifgz" ? 0 : f === "credits" ? 2.33 : "")}"></td>`
-      ).join("") + `<td><button type="button" class="icon-btn remove" aria-label="Remove">×</button></td>`;
+      ).join("") + `<td><button type="button" class="icon-btn remove" aria-label="${fr ? "Retirer" : "Remove"}">×</button></td>`;
       tbody.appendChild(tr);
     }
     function compute() {
@@ -214,10 +218,10 @@
       rows.forEach((r, i) => {
         const cell = $$("tr", tbody)[i];
         const res = r.grade !== "" && r.avg !== "" && r.sd !== "" ? Calc.rScore(r.grade, r.avg, r.sd, r.idgz || 1, r.ifgz || 0) : null;
-        cell.title = res ? `Z = ${fmt(res.z)} · R = ${fmt(res.r)}` : "";
+        cell.title = res ? `Z = ${show(res.z)} · R = ${show(res.r)}` : "";
         if (res && Number(r.credits) > 0) { sum += res.r * Number(r.credits); cr += Number(r.credits); }
       });
-      $("#r-result").textContent = cr > 0 ? fmt(sum / cr) : "–";
+      $("#r-result").textContent = cr > 0 ? show(sum / cr) : "–";
       store.set("rscore", rows);
     }
     tbody.addEventListener("input", compute);

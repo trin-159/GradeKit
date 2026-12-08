@@ -195,3 +195,6 @@ body.ads-off .ad-slot { display: none; }
 .sched-custom legend { padding: 0 6px; }
 .custom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
 @media (max-width: 640px) { .custom-grid { grid-template-columns: 1fr; } }
+.guide h2 { margin-top: 36px; }
+.guide table.scale { font-family: var(--font); font-size: 16px; margin: 8px 0 16px; }
+.guide code { font-size: 15px; background: var(--card); border: 1px solid var(--line); padding: 2px 6px; border-radius: var(--radius); }
