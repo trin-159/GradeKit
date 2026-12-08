@@ -56,6 +56,7 @@ function layout({ urlPath, title, description, body, faqs, scripts = true, extra
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
 <link rel="stylesheet" href="${asset("style.css")}">
+<script>if(/access_token=|error_description=/.test(location.hash)&&location.pathname!=="/account/")location.replace("/account/"+location.hash)</script>
 ${cfg.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${cfg.adsenseClient}" crossorigin="anonymous"></script>` : ""}
 ${faqJsonLd(faqs)}
 </head>
