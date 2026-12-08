@@ -7,32 +7,24 @@ Upload `gradekit-extension.zip`. Everything below is ready to paste.
 **Name:** GradeKit: GPA & Grade Calculator
 
 **Summary (max 132 characters):**
-GPA on your university's official scale, what you need on your final, and your current grade pulled from McGill myCourses.
+Work out your GPA, your current course grade, and what you need on the final exam.
 
 **Category:** Education
 **Language:** English
 
 **Description:**
 
-GradeKit is a grade calculator built for Canadian university students.
+GradeKit is a grade calculator for university students in Canada.
 
-COURSE GRADE
-Open a course's Grades page in McGill myCourses and GradeKit reads your scores and weights for you. Your current grade is worked out from the work you've done so far, and you can edit anything or add items that aren't posted yet.
+Course grade: open a course's Grades page in McGill myCourses and GradeKit reads your scores and weights for you, then shows your current grade based on the work you've done so far. You can edit any row or add items that aren't posted yet.
 
-FINAL EXAM
-Enter your current grade, the final's weight and the grade you want. GradeKit tells you exactly what you need on the final, or tells you when it isn't possible.
+Final exam: enter your current grade, how much the final is worth, and the grade you want. GradeKit tells you the score you need, or lets you know when it isn't possible.
 
-GPA
-Pick your university and enter your grades. GradeKit uses your school's official scale: McGill's 4.0 (truncated, the way Minerva shows it), McMaster's and Laurier's 12-point, York's 9-point, uOttawa's 10-point, Queen's 4.3, and more. 25 Canadian universities are supported, and each scale comes from the school's own grading policy.
+GPA: choose your university and enter your grades. GradeKit uses the grade scale from that school's published grading policy, so the result matches the way your school calculates it.
 
-PRIVATE BY DESIGN
-• Your grades are saved only in your browser.
-• GradeKit never sees your password and never sends your grades anywhere.
-• The only page it reads is the myCourses Grades page, and only when you open it.
+Privacy: your grades are saved only in your browser. GradeKit never sees your password and never sends your grades anywhere. The only page it reads is the myCourses Grades page, and only when you open it.
 
-More free tools, including a class schedule to Google Calendar converter, are at gradekit.org.
-
-GradeKit is an independent project and is not affiliated with McGill University or any other university.
+GradeKit is an independent project and is not affiliated with any university.
 
 **Graphic assets:**
 - Icon: `icons/icon128.png` (inside the zip)
@@ -40,7 +32,7 @@ GradeKit is an independent project and is not affiliated with McGill University 
 - Small promo tile (440×280): `promo-small-440x280.png`
 
 **Official URL / Homepage:** https://gradekit.org
-**Support:** hello@gradekit.org (make sure this address receives mail, or use your own)
+**Support URL:** https://gradekit.org/support/
 
 ## Privacy practices tab
 
