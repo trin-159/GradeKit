@@ -61,8 +61,8 @@ const GUIDES = [
 ${scaleTable()}
 <h2>What the numbers mean</h2>
 <ul>
-<li><strong>4.0 scales</strong> (McGill, U of T, Alberta, Calgary, Memorial) cap at 4.0. At U of T, Alberta and Calgary an A+ and an A are both 4.0.</li>
-<li><strong>4.3 and 4.33 scales</strong> (Queen's, Concordia, Dal, TMU, SFU, Laval) give an A+ extra weight.</li>
+<li><strong>4.0 scales</strong> (McGill, U of T, Alberta, Calgary, Lethbridge, Memorial) cap at 4.0. At U of T and the Alberta schools an A+ and an A are both 4.0.</li>
+<li><strong>4.3 and 4.33 scales</strong> (Queen's, Concordia, Dal, Ontario Tech, TMU, SFU, Laval) give an A+ extra weight.</li>
 <li><strong>Manitoba's 4.5 scale</strong> has no minus grades: plus grades sit halfway between letters.</li>
 <li><strong>9, 10 and 12-point scales</strong> (York and UVic; uOttawa; McMaster, Carleton and Laurier) are wider but work the same way.</li>
 <li><strong>Percentage schools</strong> (UBC, Waterloo, Western, Guelph, Saskatchewan) report averages, not GPAs.</li>

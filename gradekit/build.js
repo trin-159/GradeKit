@@ -107,10 +107,10 @@ for (const s of SCHOOLS) {
   const kind = isPct ? "Average" : "GPA";
   const title = isPct
     ? `${s.short} Average Calculator: Cumulative Grade Average (${new Date().getFullYear()})`
-    : `${s.short} GPA Calculator: ${s.gpaName} on the ${maxLabel(s.max)} Scale (${new Date().getFullYear()})`;
+    : `${s.short} GPA Calculator${s.aka ? ` (${s.aka})` : ""}: ${s.gpaName} on the ${maxLabel(s.max)} Scale`;
   const description = isPct
     ? `Free ${s.name} average calculator. Enter your course percentages and ${s.creditLabel.toLowerCase()} to get your term and cumulative average, with ${s.short}'s letter grade equivalents.`
-    : `Free ${s.name} GPA calculator using the official ${maxLabel(s.max)}-point scale. Enter letter grades${hasPct ? " or percentages" : ""} to get your term GPA and ${s.gpaName}.`;
+    : `Free ${s.name}${s.aka ? ` (${s.aka})` : ""} GPA calculator using the official ${maxLabel(s.max)}-point grade scale. Enter letter grades${hasPct ? " or percentages" : ""} to get your term GPA and ${s.gpaName}.`;
 
   const scaleRows = s.scale.map(([l, p, mn, mx]) =>
     `<tr><td><strong>${l}</strong></td>${isPct ? "" : `<td>${fmtPts(p, s.max)}</td>`}${hasPct ? `<td>${mn}–${mx}%</td>` : ""}${s.to4 ? `<td>${s.to4[p].toFixed(1)}</td>` : ""}</tr>`).join("");
@@ -287,7 +287,7 @@ ${adSlot()}
   write("/r-score-calculator/", layout({
     urlPath: "/r-score-calculator/",
     alternates: [["en", "/r-score-calculator/"], ["fr", "/fr/cote-r/"]],
-    title: "R-Score Calculator (Cote R) for CEGEP Students",
+    title: "R-Score Calculator & Formula (Cote R) for CEGEP Students",
     description: "Estimate your Quebec CEGEP R-score (cote R) from your grade, the class average and standard deviation. Includes IDGZ and IFGZ, plus a credit-weighted overall R-score.",
     faqs,
     body: `<h1>R-score calculator (cote R)</h1>
@@ -380,7 +380,7 @@ ${adSlot()}
 // ---------- Minerva schedule -> calendar ----------
 {
   const faqs = [
-    ["Which page should I screenshot?", "Your weekly timetable or your class list from your school's student portal. At McGill, use Minerva's weekly schedule grid (Student → Registration → Student Schedule by Day and Time) or the Student Detail Schedule. For a grid, include the row of day names at the top and pick a normal week. If your portal lets you select and copy the schedule as text, pasting it is the most accurate option."],
+    ["Which page should I screenshot?", "Your weekly timetable or your class list from your school's student portal. At McGill, use Minerva's weekly schedule grid (Student → Registration → Student Schedule by Day and Time) or the Student Detail Schedule. If you planned your term in Visual Schedule Builder, register first, then screenshot the schedule on Minerva. For a grid, include the row of day names at the top and pick a normal week. If your portal lets you select and copy the schedule as text, pasting it is the most accurate option."],
     ["Does it work for my university?", "Yes, for any Canadian school. U of T, Concordia, UBC, Waterloo and McGill have their term dates built in. For any other school, choose \"Another school\", enter your first and last day of classes and your reading week, and statutory holidays for your province are skipped for you."],
     ["Does my screenshot get uploaded anywhere?", "No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device."],
     ["Does it skip reading week and holidays?", "Yes. For schools with built-in dates, classes are left out on reading breaks, holidays and closures, and makeup days follow the weekday the school assigns (for example, Waterloo's April 12, 2027 follows a Friday schedule). For other schools, your reading week and your province's statutory holidays are skipped."],
