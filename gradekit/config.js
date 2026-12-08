@@ -11,6 +11,12 @@ module.exports = {
   // "Add to Google Calendar" button on the schedule page. Leave empty to offer only the
   // .ics download, which works for everyone with no setup.
   googleClientId: "",
+  // Accounts (Supabase). Paste your project URL and its anon/publishable key from
+  // Supabase > Project Settings > API. The anon key is meant to be public; never
+  // put the service_role key here. Leave both empty and the account page says
+  // accounts open soon.
+  supabaseUrl: "",
+  supabaseAnonKey: "",
   // Date you last checked every school's scale against its official source.
   scalesCheckedOn: "December 2026",
 };
