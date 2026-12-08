@@ -3,49 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minerva Schedule to Google Calendar: McGill Class Schedule Export</title>
-<meta name="description" content="Turn a screenshot of your McGill Minerva schedule into Google Calendar events in seconds. Skips reading week and holidays and handles makeup days. Free, and runs in your browser.">
-<link rel="canonical" href="https://gradekit.ca/schedule-to-calendar/">
-<meta property="og:title" content="Minerva Schedule to Google Calendar: McGill Class Schedule Export">
-<meta property="og:description" content="Turn a screenshot of your McGill Minerva schedule into Google Calendar events in seconds. Skips reading week and holidays and handles makeup days. Free, and runs in your browser.">
+<title>Class Schedule to Google Calendar: Minerva, ACORN, Quest &amp; More</title>
+<meta name="description" content="Turn a screenshot of your university class schedule into Google Calendar events in seconds: McGill Minerva, U of T ACORN, Waterloo Quest, UBC, Concordia and any Canadian school. Skips reading week and holidays. Free, runs in your browser.">
+<link rel="canonical" href="https://gradekit.org/schedule-to-calendar/">
+<meta property="og:title" content="Class Schedule to Google Calendar: Minerva, ACORN, Quest &amp; More">
+<meta property="og:description" content="Turn a screenshot of your university class schedule into Google Calendar events in seconds: McGill Minerva, U of T ACORN, Waterloo Quest, UBC, Concordia and any Canadian school. Skips reading week and holidays. Free, runs in your browser.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://gradekit.ca/schedule-to-calendar/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://gradekit.org/schedule-to-calendar/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%235c3d24'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f7ecdc' stroke-width='2'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-weight='700' font-size='12' text-anchor='middle' fill='%23f7ecdc'%3EA+%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#5c3d24">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="/style.css?v=090cdbdc">
+<script>if(/access_token=|error_description=/.test(location.hash)&&location.pathname!=="/account/")location.replace("/account/"+location.hash)</script>
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which Minerva page should I screenshot?","acceptedAnswer":{"@type":"Answer","text":"Use Minerva's Student Detail Schedule: Student → Registration → Student Detail Schedule, then pick your term. It lists each class's days, times, room and date range as text, which reads far more reliably than the weekly grid."}},{"@type":"Question","name":"Does my screenshot get uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device."}},{"@type":"Question","name":"Does it skip reading week and holidays?","acceptedAnswer":{"@type":"Answer","text":"Yes. Classes are left out on McGill's reading breaks, holidays and closures, and makeup days follow the weekday McGill assigns them (for example, Thursday, December 3, 2026 follows a Monday schedule)."}},{"@type":"Question","name":"How do I import the file into Google Calendar?","acceptedAnswer":{"@type":"Answer","text":"On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as \"McGill Fall 2026\" first, so you can remove all the classes in one click if you need to."}},{"@type":"Question","name":"Can I get my myCourses deadlines in Google Calendar too?","acceptedAnswer":{"@type":"Answer","text":"Yes. In myCourses, open Calendar → Settings, turn on Enable Calendar Feeds, then click Subscribe and copy the link. In Google Calendar, click + next to Other calendars → From URL and paste it. Copy the link instead of downloading the file, so new deadlines keep showing up."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which page should I screenshot?","acceptedAnswer":{"@type":"Answer","text":"Your weekly timetable or your class list from your school's student portal. At McGill, use Minerva's weekly schedule grid (Student → Registration → Student Schedule by Day and Time) or the Student Detail Schedule. For a grid, include the row of day names at the top and pick a normal week. If your portal lets you select and copy the schedule as text, pasting it is the most accurate option."}},{"@type":"Question","name":"Does it work for my university?","acceptedAnswer":{"@type":"Answer","text":"Yes, for any Canadian school. U of T, Concordia, UBC, Waterloo and McGill have their term dates built in. For any other school, choose \"Another school\", enter your first and last day of classes and your reading week, and statutory holidays for your province are skipped for you."}},{"@type":"Question","name":"Does my screenshot get uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device."}},{"@type":"Question","name":"Does it skip reading week and holidays?","acceptedAnswer":{"@type":"Answer","text":"Yes. For schools with built-in dates, classes are left out on reading breaks, holidays and closures, and makeup days follow the weekday the school assigns (for example, Waterloo's April 12, 2027 follows a Friday schedule). For other schools, your reading week and your province's statutory holidays are skipped."}},{"@type":"Question","name":"How do I import the file into Google Calendar?","acceptedAnswer":{"@type":"Answer","text":"On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as \"Winter 2027 classes\" first, so you can remove all the classes in one click if you need to."}},{"@type":"Question","name":"Can I get my McGill myCourses deadlines in Google Calendar too?","acceptedAnswer":{"@type":"Answer","text":"Yes. In myCourses, open Calendar → Settings, turn on Enable Calendar Feeds, then click Subscribe and copy the link. In Google Calendar, click + next to Other calendars → From URL and paste it. Copy the link instead of downloading the file, so new deadlines keep showing up."}}]}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap">
-  <a class="logo" href="/">Grade<span>Kit</span></a>
-  <nav class="nav">
+  <a class="logo" href="/"><span class="mark" aria-hidden="true">A+</span>GradeKit</a>
+  <nav class="nav" aria-label="Main">
     <a href="/gpa/">GPA</a>
     <a href="/final-grade-calculator/">Final grade</a>
     <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
     <a class="hide-sm" href="/r-score-calculator/">R-score</a>
-    <a href="/schedule-to-calendar/">Schedule</a>
+    <a href="/schedule-to-calendar/" aria-current="page">Schedule</a>
+    <a class="account-link" href="/account/">Account</a>
   </nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 <div id="sched-app">
-<h1>Minerva schedule → Google Calendar</h1>
-<p class="lede">Paste a screenshot of your McGill schedule and get every class in your calendar, with reading week, holidays and makeup days handled for you. Works for McGill Fall 2026 and McGill Winter 2027.</p>
+<h1>Class schedule → Google Calendar</h1>
+<p class="lede">Paste a screenshot of your timetable and get every class of the term in your calendar, with reading week, holidays and makeup days left out. Dates are built in for McGill, U of T, Concordia, UBC and Waterloo; for any other Canadian school, type in your term dates.</p>
 
 <div class="card sched-step">
   <div class="field"><label for="sched-term">1. Term</label><select id="sched-term"></select></div>
+  <fieldset class="sched-custom" id="sched-custom" hidden>
+    <legend class="hint">Your term dates</legend>
+    <div class="custom-grid">
+      <div class="field"><label for="c-school">School (optional)</label><input id="c-school" placeholder="e.g. Western"></div>
+      <div class="field"><label for="c-prov">Province</label><select id="c-prov"><option value="ON">Ontario</option><option value="QC">Quebec</option><option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="NS">Nova Scotia</option><option value="NB">New Brunswick</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option></select></div>
+      <div class="field"><label for="c-start">First day of classes</label><input id="c-start" type="date"></div>
+      <div class="field"><label for="c-end">Last day of classes</label><input id="c-end" type="date"></div>
+      <div class="field"><label for="c-bfrom">Reading week starts</label><input id="c-bfrom" type="date"></div>
+      <div class="field"><label for="c-bto">Reading week ends</label><input id="c-bto" type="date"></div>
+    </div>
+  </fieldset>
   <ul class="sched-breaks" id="sched-breaks"></ul>
+  <p class="source" id="sched-term-source"></p>
 </div>
 
 <div class="card sched-step">
   <label class="step-label">2. Add your schedule</label>
-  <div id="sched-drop" class="drop" tabindex="0" role="button" aria-label="Upload or paste a screenshot of your Minerva schedule">
+  <div id="sched-drop" class="drop" tabindex="0" role="button" aria-label="Upload or paste a screenshot of your class schedule">
     <strong>Paste a screenshot</strong> (Ctrl/⌘ + V) or click to upload
-    <span>Best results: Minerva → Student → Registration → <em>Student Detail Schedule</em></span>
+    <span>A weekly timetable or a class list from Minerva, ACORN, Quest, Workday or your school's portal. Include the day names.</span>
   </div>
   <input type="file" id="sched-file" accept="image/*" hidden>
   <img id="sched-preview" alt="Your schedule screenshot" hidden>
   <details class="sched-text"><summary>Or paste the schedule as text (most accurate)</summary>
-    <textarea id="sched-text" rows="7" placeholder="Select everything on the Student Detail Schedule page, copy, and paste it here."></textarea>
+    <textarea id="sched-text" rows="7" placeholder="Select your schedule in your student portal (at McGill, the Student Detail Schedule page), copy it, and paste it here."></textarea>
     <button type="button" class="btn primary" id="sched-parse">Read schedule</button>
   </details>
   <p class="sched-status" id="sched-status" aria-live="polite"></p>
@@ -53,7 +71,7 @@
 
 <div class="card sched-step" id="sched-review" hidden>
   <label class="step-label">3. Check your classes</label>
-  <p class="hint">Fix anything the reader got wrong. M T W R F = Monday to Friday (R is Thursday, as on Minerva).</p>
+  <p class="hint">Fix anything the reader got wrong. M T W R F S = Monday to Saturday (R is Thursday).</p>
   <div class="r-table-wrap"><table class="inputs sched-table"><thead><tr><th>Course</th><th>Type</th><th>Days</th><th>Start</th><th>End</th><th>Room</th><th></th></tr></thead><tbody id="sched-rows"></tbody></table></div>
   <div class="btn-row"><button type="button" class="btn" id="sched-add">+ Add class</button></div>
 </div>
@@ -70,15 +88,15 @@
 </div>
 
 <div class="prose">
-<h2>Get your myCourses deadlines in the same calendar</h2>
+<h2>McGill: get your myCourses deadlines in the same calendar</h2>
 <ol>
 <li>In myCourses, open <strong>Calendar</strong> → <strong>Settings</strong> and check <strong>Enable Calendar Feeds</strong>.</li>
 <li>Click <strong>Subscribe</strong>, choose <em>All Calendars and Tasks</em>, and copy the link.</li>
 <li>In Google Calendar, click <strong>+</strong> next to <em>Other calendars</em> → <strong>From URL</strong>, and paste the link.</li>
 </ol>
 <p>Use the link, not the download: the downloaded file is a one-time snapshot and won't pick up new deadlines. This only includes dates your instructors add to the myCourses calendar.</p>
-<p class="source">Term dates from <a href="https://www.mcgill.ca/importantdates/" rel="nofollow noopener" target="_blank">McGill Key Academic Dates</a>. Always double-check exceptions for your faculty (Medicine, Dentistry and Law have their own schedules).</p>
-<h2>Frequently asked questions</h2><details><summary>Which Minerva page should I screenshot?</summary><p>Use Minerva's Student Detail Schedule: Student → Registration → Student Detail Schedule, then pick your term. It lists each class's days, times, room and date range as text, which reads far more reliably than the weekly grid.</p></details><details><summary>Does my screenshot get uploaded anywhere?</summary><p>No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device.</p></details><details><summary>Does it skip reading week and holidays?</summary><p>Yes. Classes are left out on McGill's reading breaks, holidays and closures, and makeup days follow the weekday McGill assigns them (for example, Thursday, December 3, 2026 follows a Monday schedule).</p></details><details><summary>How do I import the file into Google Calendar?</summary><p>On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as "McGill Fall 2026" first, so you can remove all the classes in one click if you need to.</p></details><details><summary>Can I get my myCourses deadlines in Google Calendar too?</summary><p>Yes. In myCourses, open Calendar → Settings, turn on Enable Calendar Feeds, then click Subscribe and copy the link. In Google Calendar, click + next to Other calendars → From URL and paste it. Copy the link instead of downloading the file, so new deadlines keep showing up.</p></details>
+<p class="source">Built-in term dates come from each school's official calendar (linked under the term picker). Faculties such as Medicine, Dentistry and Law often have their own schedules, so double-check yours.</p>
+<h2>Frequently asked questions</h2><details><summary>Which page should I screenshot?</summary><p>Your weekly timetable or your class list from your school's student portal. At McGill, use Minerva's weekly schedule grid (Student → Registration → Student Schedule by Day and Time) or the Student Detail Schedule. For a grid, include the row of day names at the top and pick a normal week. If your portal lets you select and copy the schedule as text, pasting it is the most accurate option.</p></details><details><summary>Does it work for my university?</summary><p>Yes, for any Canadian school. U of T, Concordia, UBC, Waterloo and McGill have their term dates built in. For any other school, choose "Another school", enter your first and last day of classes and your reading week, and statutory holidays for your province are skipped for you.</p></details><details><summary>Does my screenshot get uploaded anywhere?</summary><p>No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device.</p></details><details><summary>Does it skip reading week and holidays?</summary><p>Yes. For schools with built-in dates, classes are left out on reading breaks, holidays and closures, and makeup days follow the weekday the school assigns (for example, Waterloo's April 12, 2027 follows a Friday schedule). For other schools, your reading week and your province's statutory holidays are skipped.</p></details><details><summary>How do I import the file into Google Calendar?</summary><p>On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as "Winter 2027 classes" first, so you can remove all the classes in one click if you need to.</p></details><details><summary>Can I get my McGill myCourses deadlines in Google Calendar too?</summary><p>Yes. In myCourses, open Calendar → Settings, turn on Enable Calendar Feeds, then click Subscribe and copy the link. In Google Calendar, click + next to Other calendars → From URL and paste it. Copy the link instead of downloading the file, so new deadlines keep showing up.</p></details>
 </div>
 </main>
 <footer class="site-footer"><div class="wrap">
@@ -86,7 +104,7 @@
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© 2026 GradeKit</div>
 </div></footer>
-<script src="/calc.js"></script><script src="/app.js"></script>
-<script type="application/json" id="sched-config">{"googleClientId":""}</script><script src="/terms.js"></script><script src="/schedule.js"></script><script src="/schedule-app.js"></script>
+<script src="/calc.js?v=4831c67d"></script><script src="/app.js?v=ca3a8352"></script>
+<script type="application/json" id="sched-config">{"googleClientId":""}</script><script src="/terms.js?v=744d1ced"></script><script src="/schedule.js?v=a8d41a9d"></script><script src="/schedule-app.js?v=01d2247e"></script>
 </body>
 </html>

@@ -5,28 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R-Score Calculator (Cote R) for CEGEP Students</title>
 <meta name="description" content="Estimate your Quebec CEGEP R-score (cote R) from your grade, the class average and standard deviation. Includes IDGZ and IFGZ, plus a credit-weighted overall R-score.">
-<link rel="canonical" href="https://gradekit.ca/r-score-calculator/">
+<link rel="canonical" href="https://gradekit.org/r-score-calculator/">
 <meta property="og:title" content="R-Score Calculator (Cote R) for CEGEP Students">
 <meta property="og:description" content="Estimate your Quebec CEGEP R-score (cote R) from your grade, the class average and standard deviation. Includes IDGZ and IFGZ, plus a credit-weighted overall R-score.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://gradekit.ca/r-score-calculator/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'%3EA+%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css">
+<meta property="og:url" content="https://gradekit.org/r-score-calculator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%235c3d24'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f7ecdc' stroke-width='2'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-weight='700' font-size='12' text-anchor='middle' fill='%23f7ecdc'%3EA+%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#5c3d24">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="/style.css?v=090cdbdc">
+<script>if(/access_token=|error_description=/.test(location.hash)&&location.pathname!=="/account/")location.replace("/account/"+location.hash)</script>
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the R-score (cote R)?","acceptedAnswer":{"@type":"Answer","text":"The R-score (cote de rendement au collégial) is how Quebec universities rank CEGEP applicants. It adjusts your grade for how you did compared with your class and for the strength of your group."}},{"@type":"Question","name":"What is the R-score formula?","acceptedAnswer":{"@type":"Answer","text":"R = ((Z × IDGZ) + IFGZ + 5) × 5, where Z = (your grade − class average) ÷ class standard deviation. IDGZ measures how spread out your group's high-school results were, and IFGZ measures how strong your group was."}},{"@type":"Question","name":"Where do I find IDGZ and IFGZ?","acceptedAnswer":{"@type":"Answer","text":"Your college gets these values and usually doesn't publish them for each course. If you don't know them, leave IDGZ at 1 and IFGZ at 0 for an average-strength group. Your official R-score on Omnivox will be more accurate."}},{"@type":"Question","name":"What is a good R-score?","acceptedAnswer":{"@type":"Answer","text":"The average is about 25, and most R-scores fall between 15 and 35. Highly competitive programs like medicine typically need R-scores in the mid-30s or higher."}}]}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap">
-  <a class="logo" href="/">Grade<span>Kit</span></a>
-  <nav class="nav">
+  <a class="logo" href="/"><span class="mark" aria-hidden="true">A+</span>GradeKit</a>
+  <nav class="nav" aria-label="Main">
     <a href="/gpa/">GPA</a>
     <a href="/final-grade-calculator/">Final grade</a>
     <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
-    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a class="hide-sm" href="/r-score-calculator/" aria-current="page">R-score</a>
     <a href="/schedule-to-calendar/">Schedule</a>
+    <a class="account-link" href="/account/">Account</a>
   </nav>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 <h1>R-score calculator (cote R)</h1>
 <p class="lede">Estimate your CEGEP R-score for each course and overall. Hover over or tap a row to see its Z-score and R-score.</p>
 <div class="calc">
@@ -53,7 +59,7 @@
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© 2026 GradeKit</div>
 </div></footer>
-<script src="/calc.js"></script><script src="/app.js"></script>
+<script src="/calc.js?v=4831c67d"></script><script src="/app.js?v=ca3a8352"></script>
 
 </body>
 </html>

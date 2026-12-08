@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U of M GPA Calculator: GPA on the 4.5 Scale (2026)</title>
+<meta name="description" content="Free University of Manitoba GPA calculator using the official 4.5-point scale. Enter letter grades to get your term GPA and GPA.">
+<link rel="canonical" href="https://gradekit.org/gpa/umanitoba/">
+<meta property="og:title" content="U of M GPA Calculator: GPA on the 4.5 Scale (2026)">
+<meta property="og:description" content="Free University of Manitoba GPA calculator using the official 4.5-point scale. Enter letter grades to get your term GPA and GPA.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gradekit.org/gpa/umanitoba/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%235c3d24'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f7ecdc' stroke-width='2'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-weight='700' font-size='12' text-anchor='middle' fill='%23f7ecdc'%3EA+%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#5c3d24">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="/style.css?v=090cdbdc">
+<script>if(/access_token=|error_description=/.test(location.hash)&&location.pathname!=="/account/")location.replace("/account/"+location.hash)</script>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is GPA calculated at U of M?","acceptedAnswer":{"@type":"Answer","text":"Each letter grade has a grade point value on U of M's 4.5-point scale. Multiply each course's grade points by its credit hours, add them up, and divide by your total credit hours."}},{"@type":"Question","name":"What is the highest possible GPA at U of M?","acceptedAnswer":{"@type":"Answer","text":"4.5. At U of M, the top grade (A+) is worth 4.5 grade points."}},{"@type":"Question","name":"Can I calculate my cumulative GPA with this?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter your current GPA and the credit hours it's based on under \"So far\", then add this term's courses. The calculator combines them for you."}},{"@type":"Question","name":"Is this calculator official?","acceptedAnswer":{"@type":"Answer","text":"No. It uses U of M's published grading scale, but your official numbers are the ones on your transcript. Some faculties use their own rules."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" aria-hidden="true">A+</span>GradeKit</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/gpa/" aria-current="page">GPA</a>
+    <a href="/final-grade-calculator/">Final grade</a>
+    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
+    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a href="/schedule-to-calendar/">Schedule</a>
+    <a class="account-link" href="/account/">Account</a>
+  </nav>
+</div></header>
+<main class="wrap" id="main">
+
+<div class="crumbs"><a href="/">Home</a> › <a href="/gpa/">GPA calculators</a> › U of M</div>
+<h1>U of M GPA Calculator</h1>
+<p class="lede">Work out your term and cumulative GPA using University of Manitoba's official 4.5-point scale. Your entries are saved in this browser only.</p>
+
+<div class="calc">
+  <div class="card">
+    <table class="inputs gpa-table">
+      <thead><tr><th>Course</th><th>Credit hours</th><th>Grade</th><th></th></tr></thead>
+      <tbody id="gpa-rows"></tbody>
+    </table>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="add-course">+ Add course</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+    </div>
+    <div class="prior">
+      <div class="field"><label for="prior-gpa">GPA so far</label><input id="prior-gpa" type="number" step="any" inputmode="decimal" placeholder="optional"></div>
+      <div class="field"><label for="prior-credits">Credit hours completed</label><input id="prior-credits" type="number" step="any" inputmode="decimal" placeholder="optional"></div>
+    </div>
+  </div>
+  <aside class="result" aria-live="polite">
+    <div class="label">Cumulative GPA</div>
+    <div class="big" id="res-cum">–</div>
+    <div class="row"><span>This term</span><strong id="res-term">–</strong></div>
+    <div class="row"><span>Total credit hours</span><strong id="res-credits">0</strong></div>
+    <div class="note" id="res-extra"></div>
+  </aside>
+</div>
+<script type="application/json" id="school-data">{"slug":"umanitoba","short":"U of M","type":"gpa","scale":[["A+",4.5,null,null],["A",4,null,null],["B+",3.5,null,null],["B",3,null,null],["C+",2.5,null,null],["C",2,null,null],["D",1,null,null],["F",0,null,null]],"creditLabel":"Credit hours","defaultCredits":3,"truncate":false,"to4":null}</script>
+
+
+
+<div class="prose">
+<h2>U of M grading scale</h2>
+<table class="scale"><thead><tr><th>Letter</th><th>Grade points</th></tr></thead><tbody><tr><td><strong>A+</strong></td><td>4.5</td></tr><tr><td><strong>A</strong></td><td>4.0</td></tr><tr><td><strong>B+</strong></td><td>3.5</td></tr><tr><td><strong>B</strong></td><td>3.0</td></tr><tr><td><strong>C+</strong></td><td>2.5</td></tr><tr><td><strong>C</strong></td><td>2.0</td></tr><tr><td><strong>D</strong></td><td>1.0</td></tr><tr><td><strong>F</strong></td><td>0.0</td></tr></tbody></table>
+<p class="source">Source: <a href="https://umanitoba.ca/sites/default/files/2021-04/gpa_calculator.pdf" rel="nofollow noopener" target="_blank">University of Manitoba official grading policy</a>. Last checked December 2026.</p>
+
+<h2>Things to know about U of M grades</h2>
+<ul><li>Manitoba uses a 4.5 scale, so an A+ is worth 4.5.</li><li>There are no minus grades: plus grades sit halfway between letters (B+ is 3.5).</li><li>Multiply each grade point by the course's credit hours, add them up, and divide by total credit hours.</li></ul>
+
+<h2>Worked example</h2>
+<p>Say you took three 3-credit hour courses and got A (4), B (3) and A+ (4.5). Multiply each grade point by its credit hour weight, add them up and divide by total credit hours: (4×3 + 3×3 + 4.5×3) ÷ 9 = <strong>3.83</strong>.</p>
+
+<p>Want to know what you need on your final? Try the <a href="/final-grade-calculator/">final grade calculator</a>, or add up your coursework with the <a href="/weighted-grade-calculator/">weighted grade calculator</a>.</p>
+
+<h2>Frequently asked questions</h2><details><summary>How is GPA calculated at U of M?</summary><p>Each letter grade has a grade point value on U of M's 4.5-point scale. Multiply each course's grade points by its credit hours, add them up, and divide by your total credit hours.</p></details><details><summary>What is the highest possible GPA at U of M?</summary><p>4.5. At U of M, the top grade (A+) is worth 4.5 grade points.</p></details><details><summary>Can I calculate my cumulative GPA with this?</summary><p>Yes. Enter your current GPA and the credit hours it's based on under "So far", then add this term's courses. The calculator combines them for you.</p></details><details><summary>Is this calculator official?</summary><p>No. It uses U of M's published grading scale, but your official numbers are the ones on your transcript. Some faculties use their own rules.</p></details>
+</div>
+
+<h2>Other universities</h2><div class="grid"><a class="tile" href="/gpa/mcgill/"><strong>McGill GPA calculator</strong><span>4.0-point scale</span></a><a class="tile" href="/gpa/uoft/"><strong>U of T GPA calculator</strong><span>4.0-point scale</span></a><a class="tile" href="/gpa/mcmaster/"><strong>McMaster GPA calculator</strong><span>12-point scale</span></a><a class="tile" href="/gpa/carleton/"><strong>Carleton GPA calculator</strong><span>12-point scale</span></a><a class="tile" href="/gpa/uottawa/"><strong>uOttawa GPA calculator</strong><span>10-point scale</span></a><a class="tile" href="/gpa/york/"><strong>York GPA calculator</strong><span>9-point scale</span></a><a class="tile" href="/gpa/queens/"><strong>Queen's GPA calculator</strong><span>4.3-point scale</span></a><a class="tile" href="/gpa/concordia/"><strong>Concordia GPA calculator</strong><span>4.3-point scale</span></a><a class="tile" href="/gpa/ubc/"><strong>UBC average calculator</strong><span>Percentage average</span></a><a class="tile" href="/gpa/waterloo/"><strong>Waterloo average calculator</strong><span>Percentage average</span></a><a class="tile" href="/gpa/tmu/"><strong>TMU GPA calculator</strong><span>4.33-point scale</span></a><a class="tile" href="/gpa/western/"><strong>Western average calculator</strong><span>Percentage average</span></a><a class="tile" href="/gpa/guelph/"><strong>Guelph average calculator</strong><span>Percentage average</span></a><a class="tile" href="/gpa/laurier/"><strong>Laurier GPA calculator</strong><span>12-point scale</span></a><a class="tile" href="/gpa/dalhousie/"><strong>Dal GPA calculator</strong><span>4.3-point scale</span></a><a class="tile" href="/gpa/ualberta/"><strong>U of A GPA calculator</strong><span>4.0-point scale</span></a><a class="tile" href="/gpa/ucalgary/"><strong>UCalgary GPA calculator</strong><span>4.0-point scale</span></a><a class="tile" href="/gpa/sfu/"><strong>SFU GPA calculator</strong><span>4.33-point scale</span></a><a class="tile" href="/gpa/laval/"><strong>Laval GPA calculator</strong><span>4.33-point scale</span></a><a class="tile" href="/gpa/uvic/"><strong>UVic GPA calculator</strong><span>9-point scale</span></a><a class="tile" href="/gpa/usask/"><strong>USask average calculator</strong><span>Percentage average</span></a><a class="tile" href="/gpa/memorial/"><strong>Memorial GPA calculator</strong><span>4.0-point scale</span></a></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
+  <div>© 2026 GradeKit</div>
+</div></footer>
+<script src="/calc.js?v=4831c67d"></script><script src="/app.js?v=ca3a8352"></script>
+
+</body>
+</html>

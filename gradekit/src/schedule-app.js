@@ -1,37 +1,59 @@
 /* global Schedule, TERMS, Tesseract, google */
-// UI for the "Minerva schedule to Google Calendar" page.
+// UI for the "class schedule to Google Calendar" page (McGill Minerva and other schools).
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   if (!$("#sched-app")) return;
 
   const cfg = JSON.parse($("#sched-config").textContent);
-  const DAYS = [["MO", "M"], ["TU", "T"], ["WE", "W"], ["TH", "R"], ["FR", "F"]];
+  const DAYS = [["MO", "M"], ["TU", "T"], ["WE", "W"], ["TH", "R"], ["FR", "F"], ["SA", "S"]];
   const rows = $("#sched-rows");
   const status = $("#sched-status");
 
   // ---------- term picker ----------
   const termSel = $("#sched-term");
+  const custom = $("#sched-custom");
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   TERMS.forEach((t, i) => termSel.insertAdjacentHTML("beforeend", `<option value="${i}">${t.school} ${t.label}</option>`));
-  // Default to the term that hasn't ended yet.
+  termSel.insertAdjacentHTML("beforeend", `<option value="custom">Another school: enter your term dates</option>`);
+  // Default: the last choice, else the first listed term that hasn't ended yet.
   const today = new Date().toISOString().slice(0, 10);
   const next = TERMS.findIndex((t) => t.end >= today);
-  termSel.value = String(next >= 0 ? next : TERMS.length - 1);
-  const term = () => TERMS[Number(termSel.value)];
+  const saved = store.get("sched-term");
+  termSel.value = saved === "custom" || (saved !== null && TERMS[Number(saved)] && TERMS[Number(saved)].end >= today) ? String(saved) : String(next >= 0 ? next : TERMS.length - 1);
+
+  const cf = (id) => $("#" + id);
+  const savedCustom = store.get("sched-custom") || {};
+  ["c-school", "c-prov", "c-start", "c-end", "c-bfrom", "c-bto"].forEach((id) => { if (savedCustom[id]) cf(id).value = savedCustom[id]; });
+  function customOk() { return cf("c-start").value && cf("c-end").value && cf("c-start").value < cf("c-end").value; }
+  function term() {
+    if (termSel.value !== "custom") return TERMS[Number(termSel.value)];
+    if (!customOk()) return null;
+    return Schedule.customTerm({ school: cf("c-school").value.trim() || "My school", province: cf("c-prov").value, start: cf("c-start").value, end: cf("c-end").value, breakFrom: cf("c-bfrom").value, breakTo: cf("c-bto").value });
+  }
 
   function renderBreaks() {
+    custom.hidden = termSel.value !== "custom";
     const t = term();
+    if (!t) { $("#sched-breaks").innerHTML = "<li>Enter your first and last day of classes.</li>"; $("#sched-term-source").innerHTML = ""; return; }
     const items = [
       `Classes run ${fmtDate(t.start)} – ${fmtDate(t.end)}`,
       ...t.noClasses.map((n) => (n.date ? fmtDate(n.date) : `${fmtDate(n.from)} – ${fmtDate(n.to)}`) + `: no classes (${n.why})`),
       ...t.makeup.map((m) => `${fmtDate(m.date)}: ${m.why}`),
     ];
     $("#sched-breaks").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
+    $("#sched-term-source").innerHTML = t.source
+      ? `Dates from <a href="${t.source}" rel="nofollow noopener" target="_blank">${t.school}'s official calendar</a>. Your faculty may have exceptions.`
+      : "Statutory holidays for your province are skipped automatically. Add any other days off by deleting those events afterwards.";
   }
   function fmtDate(d) {
     return new Date(d + "T12:00:00").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
   }
-  termSel.addEventListener("change", () => { renderBreaks(); update(); });
+  termSel.addEventListener("change", () => { store.set("sched-term", termSel.value); renderBreaks(); update(); });
+  custom.addEventListener("input", () => {
+    const v = {}; ["c-school", "c-prov", "c-start", "c-end", "c-bfrom", "c-bto"].forEach((id) => (v[id] = cf(id).value));
+    store.set("sched-custom", v); renderBreaks(); update();
+  });
   renderBreaks();
 
   // ---------- review table ----------
@@ -62,8 +84,9 @@
   }
   function update() {
     const ms = readRows();
-    const { count } = Schedule.buildIcs(ms, term());
-    $("#sched-count").textContent = count ? `${count} classes will be added to your calendar.` : "Add at least one class with days and times.";
+    const t = term();
+    const { count } = t ? Schedule.buildIcs(ms, t) : { count: 0 };
+    $("#sched-count").textContent = !t ? "Pick your term above." : count ? `${count} classes will be added to your calendar.` : "Add at least one class with days and times.";
     $$(".export-btn").forEach((b) => (b.disabled = !count));
     $("#sched-review").hidden = !$$("tr", rows).length;
   }
@@ -85,12 +108,12 @@
     if (added.length || short.length) extra += " Highlighted rows are worth a second look.";
     status.textContent = ms.length
       ? `Found ${ms.length} class${ms.length > 1 ? "es" : ""} from your ${source}. Check them below, then export.${extra}`
-      : `Couldn't find any classes in that ${source}. Try a screenshot of Minerva's weekly schedule or Student Detail Schedule that includes the day names, or add your classes by hand below.`;
+      : `Couldn't find any classes in that ${source}. Try a screenshot of your weekly schedule that includes the day names, paste the schedule as text, or add your classes by hand below.`;
     if (ms.length) $("#sched-review").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------- paste text ----------
-  $("#sched-parse").addEventListener("click", () => loadMeetings(Schedule.parseMinerva($("#sched-text").value), "text"));
+  $("#sched-parse").addEventListener("click", () => loadMeetings(Schedule.parseText($("#sched-text").value), "text"));
 
   // ---------- screenshot OCR (runs entirely in the browser) ----------
   let tessLoading = null;
@@ -106,7 +129,7 @@
   }
 
   // Upscale so text is ~30px tall, convert to black/white and erase table grid lines:
-  // Minerva's bordered tables confuse OCR otherwise.
+  // bordered timetables (Minerva, ACORN and others) confuse OCR otherwise.
   function preprocess(img) {
     // 1. Estimate text height from the 90th-percentile vertical stroke length at original size.
     const c0 = document.createElement("canvas");
@@ -180,7 +203,7 @@
       const words = [];
       for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const w of l.words || []) words.push({ text: w.text, ...w.bbox });
       const grid = Schedule.parseGrid(words);
-      loadMeetings(grid && grid.length ? grid : Schedule.parseMinerva(data.text), "screenshot");
+      loadMeetings(grid && grid.length ? grid : Schedule.parseText(data.text), "screenshot");
     } catch (e) {
       status.textContent = "Something went wrong reading the image: " + e.message;
     }
@@ -200,6 +223,7 @@
   // ---------- export: .ics download ----------
   $("#sched-ics").addEventListener("click", () => {
     const t = term();
+    if (!t) return;
     const { ics } = Schedule.buildIcs(readRows(), t);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const a = document.createElement("a");
@@ -214,6 +238,7 @@
   if (cfg.googleClientId) {
     gBtn.hidden = false;
     gBtn.addEventListener("click", async () => {
+      if (!term()) return;
       const events = Schedule.googleEvents(readRows(), term());
       if (!events.length) return;
       if (!window.google?.accounts?.oauth2) {

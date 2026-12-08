@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://gradekit.ca/sitemap.xml
+Sitemap: https://gradekit.org/sitemap.xml

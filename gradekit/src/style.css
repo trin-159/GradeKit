@@ -191,3 +191,7 @@ body.ads-off .ad-slot { display: none; }
 .auth-box .msg { margin-top: 12px; font-weight: 700; }
 .auth-box .msg.err { color: var(--stamp); }
 .auth-box .msg.ok { color: var(--good); }
+.sched-custom { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px 2px; margin: 4px 0 12px; }
+.sched-custom legend { padding: 0 6px; }
+.custom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
+@media (max-width: 640px) { .custom-grid { grid-template-columns: 1fr; } }

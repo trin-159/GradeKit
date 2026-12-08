@@ -15,7 +15,8 @@ const pages = []; // for sitemap
 const crypto = require("crypto");
 const ver = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(__dirname, "src", f))).digest("hex").slice(0, 8);
 const asset = (f) => `/${f}?v=${ver(f)}`;
-const maxLabel = (m) => (m < 5 ? m.toFixed(1) : String(m));
+const maxLabel = (m) => (m < 5 ? (Math.round(m * 100) % 10 ? m.toFixed(2) : m.toFixed(1)) : String(m));
+const fmtPts = (p, max) => (max < 5 ? (Math.round(p * 100) % 10 ? p.toFixed(2) : p.toFixed(1)) : String(p));
 
 function adSlot() {
   if (!cfg.adsenseClient) return "";
@@ -109,7 +110,7 @@ for (const s of SCHOOLS) {
     : `Free ${s.name} GPA calculator using the official ${maxLabel(s.max)}-point scale. Enter letter grades${hasPct ? " or percentages" : ""} to get your term GPA and ${s.gpaName}.`;
 
   const scaleRows = s.scale.map(([l, p, mn, mx]) =>
-    `<tr><td><strong>${l}</strong></td>${isPct ? "" : `<td>${p.toFixed(p % 1 ? 1 : (s.max < 5 ? 1 : 0))}</td>`}${hasPct ? `<td>${mn}–${mx}%</td>` : ""}${s.to4 ? `<td>${s.to4[p].toFixed(1)}</td>` : ""}</tr>`).join("");
+    `<tr><td><strong>${l}</strong></td>${isPct ? "" : `<td>${fmtPts(p, s.max)}</td>`}${hasPct ? `<td>${mn}–${mx}%</td>` : ""}${s.to4 ? `<td>${s.to4[p].toFixed(1)}</td>` : ""}</tr>`).join("");
   const scaleHead = `<tr><th>Letter</th>${isPct ? "" : "<th>Grade points</th>"}${hasPct ? "<th>Percentage</th>" : ""}${s.to4 ? "<th>4.0 scale</th>" : ""}</tr>`;
 
   const ex = isPct
@@ -127,7 +128,7 @@ for (const s of SCHOOLS) {
       isPct ? `${s.short} uses a ${s.creditLabel.toLowerCase().replace(/s$/, "")}-weighted percentage average: multiply each course percentage by its ${s.creditLabel.toLowerCase()}, add them up, and divide by your total ${s.creditLabel.toLowerCase()}.`
         : `Each letter grade has a grade point value on ${s.short}'s ${maxLabel(s.max)}-point scale. Multiply each course's grade points by its ${s.creditLabel.toLowerCase()}, add them up, and divide by your total ${s.creditLabel.toLowerCase()}.`],
     [`What is the highest possible ${kind === "GPA" ? "GPA" : "average"} at ${s.short}?`,
-      isPct ? "100%. In practice, anything 90% or higher is an A+." : `${maxLabel(s.max)}. At ${s.short}, the top grade (${s.scale[0][0]}) is worth ${s.scale[0][1]} grade points.`],
+      isPct ? `100%. In practice, ${s.scale[0][2]}% or higher is ${/^[A-F][+-]?$/.test(s.scale[0][0]) ? "an " + s.scale[0][0] : "rated " + s.scale[0][0].toLowerCase()}.` : `${maxLabel(s.max)}. At ${s.short}, the top grade (${s.scale[0][0]}) is worth ${s.scale[0][1]} grade points.`],
     [`Can I calculate my cumulative ${kind === "GPA" ? s.gpaName : "average"} with this?`,
       `Yes. Enter your current ${kind === "GPA" ? s.gpaName : "average"} and the ${s.creditLabel.toLowerCase()} it's based on under "So far", then add this term's courses. The calculator combines them for you.`],
     ["Is this calculator official?",
@@ -312,38 +313,52 @@ ${faqHtml(faqs)}
 // ---------- Minerva schedule -> calendar ----------
 {
   const faqs = [
-    ["Which Minerva page should I screenshot?", "Either works: the weekly schedule grid (Student → Registration → Student Schedule by Day and Time), or the Student Detail Schedule list. For the grid, include the row of day names at the top, and if you can, pick a normal week rather than one with a makeup day."],
+    ["Which page should I screenshot?", "Your weekly timetable or your class list from your school's student portal. At McGill, use Minerva's weekly schedule grid (Student → Registration → Student Schedule by Day and Time) or the Student Detail Schedule. For a grid, include the row of day names at the top and pick a normal week. If your portal lets you select and copy the schedule as text, pasting it is the most accurate option."],
+    ["Does it work for my university?", "Yes, for any Canadian school. U of T, Concordia, UBC, Waterloo and McGill have their term dates built in. For any other school, choose \"Another school\", enter your first and last day of classes and your reading week, and statutory holidays for your province are skipped for you."],
     ["Does my screenshot get uploaded anywhere?", "No. The text is read by an OCR engine that runs inside your browser. Your screenshot and schedule never leave your device."],
-    ["Does it skip reading week and holidays?", "Yes. Classes are left out on McGill's reading breaks, holidays and closures, and makeup days follow the weekday McGill assigns them (for example, Thursday, December 3, 2026 follows a Monday schedule)."],
-    ["How do I import the file into Google Calendar?", "On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as \"McGill Fall 2026\" first, so you can remove all the classes in one click if you need to."],
-    ["Can I get my myCourses deadlines in Google Calendar too?", "Yes. In myCourses, open Calendar → Settings, turn on Enable Calendar Feeds, then click Subscribe and copy the link. In Google Calendar, click + next to Other calendars → From URL and paste it. Copy the link instead of downloading the file, so new deadlines keep showing up."],
+    ["Does it skip reading week and holidays?", "Yes. For schools with built-in dates, classes are left out on reading breaks, holidays and closures, and makeup days follow the weekday the school assigns (for example, Waterloo's April 12, 2027 follows a Friday schedule). For other schools, your reading week and your province's statutory holidays are skipped."],
+    ["How do I import the file into Google Calendar?", "On a computer, open Google Calendar → Settings → Import & export → Import, choose the .ics file, and pick a calendar. We recommend creating a new calendar such as \"Winter 2027 classes\" first, so you can remove all the classes in one click if you need to."],
+    ["Can I get my McGill myCourses deadlines in Google Calendar too?", "Yes. In myCourses, open Calendar → Settings, turn on Enable Calendar Feeds, then click Subscribe and copy the link. In Google Calendar, click + next to Other calendars → From URL and paste it. Copy the link instead of downloading the file, so new deadlines keep showing up."],
   ];
-  const termList = TERMS.map((t) => `${t.school} ${t.label}`).join(" and ");
+  const schools = [...new Set(TERMS.map((t) => t.school))];
+  const schoolList = schools.slice(0, -1).join(", ") + " and " + schools[schools.length - 1];
   write("/schedule-to-calendar/", layout({
     urlPath: "/schedule-to-calendar/",
-    title: "Minerva Schedule to Google Calendar: McGill Class Schedule Export",
-    description: `Turn a screenshot of your McGill Minerva schedule into Google Calendar events in seconds. Skips reading week and holidays and handles makeup days. Free, and runs in your browser.`,
+    title: "Class Schedule to Google Calendar: Minerva, ACORN, Quest & More",
+    description: `Turn a screenshot of your university class schedule into Google Calendar events in seconds: McGill Minerva, U of T ACORN, Waterloo Quest, UBC, Concordia and any Canadian school. Skips reading week and holidays. Free, runs in your browser.`,
     faqs,
     extraScripts: `<script type="application/json" id="sched-config">${JSON.stringify({ googleClientId: cfg.googleClientId || "" })}</script><script src="${asset("terms.js")}"></script><script src="${asset("schedule.js")}"></script><script src="${asset("schedule-app.js")}"></script>`,
     body: `<div id="sched-app">
-<h1>Minerva schedule → Google Calendar</h1>
-<p class="lede">Paste a screenshot of your McGill schedule and get every class in your calendar, with reading week, holidays and makeup days handled for you. Works for ${esc(termList)}.</p>
+<h1>Class schedule → Google Calendar</h1>
+<p class="lede">Paste a screenshot of your timetable and get every class of the term in your calendar, with reading week, holidays and makeup days left out. Dates are built in for ${esc(schoolList)}; for any other Canadian school, type in your term dates.</p>
 
 <div class="card sched-step">
   <div class="field"><label for="sched-term">1. Term</label><select id="sched-term"></select></div>
+  <fieldset class="sched-custom" id="sched-custom" hidden>
+    <legend class="hint">Your term dates</legend>
+    <div class="custom-grid">
+      <div class="field"><label for="c-school">School (optional)</label><input id="c-school" placeholder="e.g. Western"></div>
+      <div class="field"><label for="c-prov">Province</label><select id="c-prov">${[["ON", "Ontario"], ["QC", "Quebec"], ["BC", "British Columbia"], ["AB", "Alberta"], ["SK", "Saskatchewan"], ["MB", "Manitoba"], ["NS", "Nova Scotia"], ["NB", "New Brunswick"], ["PE", "Prince Edward Island"], ["NL", "Newfoundland and Labrador"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="c-start">First day of classes</label><input id="c-start" type="date"></div>
+      <div class="field"><label for="c-end">Last day of classes</label><input id="c-end" type="date"></div>
+      <div class="field"><label for="c-bfrom">Reading week starts</label><input id="c-bfrom" type="date"></div>
+      <div class="field"><label for="c-bto">Reading week ends</label><input id="c-bto" type="date"></div>
+    </div>
+  </fieldset>
   <ul class="sched-breaks" id="sched-breaks"></ul>
+  <p class="source" id="sched-term-source"></p>
 </div>
 
 <div class="card sched-step">
   <label class="step-label">2. Add your schedule</label>
-  <div id="sched-drop" class="drop" tabindex="0" role="button" aria-label="Upload or paste a screenshot of your Minerva schedule">
+  <div id="sched-drop" class="drop" tabindex="0" role="button" aria-label="Upload or paste a screenshot of your class schedule">
     <strong>Paste a screenshot</strong> (Ctrl/⌘ + V) or click to upload
-    <span>Works with Minerva's weekly schedule grid or the Student Detail Schedule. Include the day names in your screenshot.</span>
+    <span>A weekly timetable or a class list from Minerva, ACORN, Quest, Workday or your school's portal. Include the day names.</span>
   </div>
   <input type="file" id="sched-file" accept="image/*" hidden>
   <img id="sched-preview" alt="Your schedule screenshot" hidden>
   <details class="sched-text"><summary>Or paste the schedule as text (most accurate)</summary>
-    <textarea id="sched-text" rows="7" placeholder="Select everything on the Student Detail Schedule page, copy, and paste it here."></textarea>
+    <textarea id="sched-text" rows="7" placeholder="Select your schedule in your student portal (at McGill, the Student Detail Schedule page), copy it, and paste it here."></textarea>
     <button type="button" class="btn primary" id="sched-parse">Read schedule</button>
   </details>
   <p class="sched-status" id="sched-status" aria-live="polite"></p>
@@ -351,7 +366,7 @@ ${faqHtml(faqs)}
 
 <div class="card sched-step" id="sched-review" hidden>
   <label class="step-label">3. Check your classes</label>
-  <p class="hint">Fix anything the reader got wrong. M T W R F = Monday to Friday (R is Thursday, as on Minerva).</p>
+  <p class="hint">Fix anything the reader got wrong. M T W R F S = Monday to Saturday (R is Thursday).</p>
   <div class="r-table-wrap"><table class="inputs sched-table"><thead><tr><th>Course</th><th>Type</th><th>Days</th><th>Start</th><th>End</th><th>Room</th><th></th></tr></thead><tbody id="sched-rows"></tbody></table></div>
   <div class="btn-row"><button type="button" class="btn" id="sched-add">+ Add class</button></div>
 </div>
@@ -368,14 +383,14 @@ ${faqHtml(faqs)}
 </div>
 ${adSlot()}
 <div class="prose">
-<h2>Get your myCourses deadlines in the same calendar</h2>
+<h2>McGill: get your myCourses deadlines in the same calendar</h2>
 <ol>
 <li>In myCourses, open <strong>Calendar</strong> → <strong>Settings</strong> and check <strong>Enable Calendar Feeds</strong>.</li>
 <li>Click <strong>Subscribe</strong>, choose <em>All Calendars and Tasks</em>, and copy the link.</li>
 <li>In Google Calendar, click <strong>+</strong> next to <em>Other calendars</em> → <strong>From URL</strong>, and paste the link.</li>
 </ol>
 <p>Use the link, not the download: the downloaded file is a one-time snapshot and won't pick up new deadlines. This only includes dates your instructors add to the myCourses calendar.</p>
-<p class="source">Term dates from <a href="https://www.mcgill.ca/importantdates/" rel="nofollow noopener" target="_blank">McGill Key Academic Dates</a>. Always double-check exceptions for your faculty (Medicine, Dentistry and Law have their own schedules).</p>
+<p class="source">Built-in term dates come from each school's official calendar (linked under the term picker). Faculties such as Medicine, Dentistry and Law often have their own schedules, so double-check yours.</p>
 ${faqHtml(faqs)}
 </div>`,
   }), "0.9");
@@ -387,12 +402,12 @@ write("/", layout({
   title: `${cfg.siteName}: The One-Stop Grade Calculator for Canadian University Students`,
   description: "The one-stop grade calculator for Canadian university students: GPA on your school's official scale, what you need on your final, R-score and more. Free.",
   body: `<h1>The one-stop grade calculator for Canadian university students.</h1>
-<p class="lede">McGill's 4.0, McMaster's 12-point, York's 9-point: every school grades differently, so GradeKit uses your school's official scale. Work out your GPA, find out what you need on the final, and put your Minerva schedule in Google Calendar. It's free, private and needs no sign-up.</p>
+<p class="lede">McGill's 4.0, McMaster's 12-point, York's 9-point: every school grades differently, so GradeKit uses your school's official scale. Work out your GPA, find out what you need on the final, and put your class schedule in Google Calendar. It's free, private and needs no sign-up.</p>
 <div class="grid tools">
   <a class="tile" href="/final-grade-calculator/"><em class="call">FINAL</em><strong>Final grade calculator</strong><span>What do I need on my final?</span></a>
   <a class="tile" href="/weighted-grade-calculator/"><em class="call">WEIGHTED</em><strong>Weighted grade calculator</strong><span>What's my grade right now?</span></a>
   <a class="tile" href="/r-score-calculator/"><em class="call">CEGEP · COTE R</em><strong>R-score calculator</strong><span>Cote R for CEGEP students</span></a>
-  <a class="tile" href="/schedule-to-calendar/"><em class="call">MINERVA → .ICS</em><strong>Schedule → Google Calendar</strong><span>Screenshot your Minerva schedule</span></a>
+  <a class="tile" href="/schedule-to-calendar/"><em class="call">TIMETABLE → .ICS</em><strong>Schedule → Google Calendar</strong><span>Screenshot your class schedule</span></a>
   <a class="tile" href="/gpa/"><em class="call">GPA · ${SCHOOLS.length} SCHOOLS</em><strong>GPA by university</strong><span>${SCHOOLS.length} Canadian schools</span></a>
 </div>
 <h2>GPA calculator for your university</h2>

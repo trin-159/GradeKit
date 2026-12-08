@@ -1,4 +1,4 @@
-// Parses Minerva schedule text (typed, pasted or OCR'd) and builds calendar events.
+// Parses class schedules (Minerva and other schools' systems; typed, pasted or OCR'd) and builds calendar events.
 // Pure functions: works in the browser (window.Schedule) and in Node tests.
 (function (root) {
   const DAY_LETTER = { M: "MO", T: "TU", W: "WE", R: "TH", F: "FR", S: "SA", U: "SU" };
@@ -119,6 +119,89 @@
   }
 
 
+  // ---------- any other school's schedule text ----------
+  // Course codes elsewhere look like "CSC108H1", "CPSC 110", "CS 135", "COMP 1405", "MATH 1A03".
+  const RE_CODE_ANY = /\b(?!(?:LEC|TUT|PRA|LAB|SEM|RM|ROOM)\s?\d)([A-Z]{2,4})(?:_[VO])?\s*-?\s*(\d[0-9A-Z]{2,4}?\d?[A-Z]{0,2}\d?)\b/;
+  const DAY_WORDS = [["mon", "MO"], ["tue", "TU"], ["wed", "WE"], ["thu", "TH"], ["fri", "FR"], ["sat", "SA"], ["sun", "SU"]];
+  const RE_DAYNAME = /\b(mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b\.?/gi;
+  // Compact day tokens: "MWF", "TTh", "TuTh", "MoWe", "MTWRF".
+  const RE_COMPACT = /(^|[\s|,(])((?:Mo|Tu|We|Th|Fr|Sa|Su|M|T|W|R|F|S|U){1,7})(?=$|[\s|,)])/g;
+  function compactDays(tok) {
+    const out = [];
+    let i = 0;
+    while (i < tok.length) {
+      const two = tok.slice(i, i + 2);
+      const map2 = { Mo: "MO", Tu: "TU", We: "WE", Th: "TH", Fr: "FR", Sa: "SA", Su: "SU" };
+      if (map2[two]) { out.push(map2[two]); i += 2; continue; }
+      const d = DAY_LETTER[tok[i]];
+      if (!d) return null;
+      out.push(d); i += 1;
+    }
+    return new Set(out).size === out.length ? out : null;
+  }
+  function daysLoose(line) {
+    const names = [...line.matchAll(RE_DAYNAME)].map((m) => DAY_WORDS.find(([k]) => m[1].toLowerCase().startsWith(k))[1]);
+    if (names.length) return [...new Set(names)];
+    let m, best = null;
+    RE_COMPACT.lastIndex = 0;
+    while ((m = RE_COMPACT.exec(line))) {
+      const d = compactDays(m[2]);
+      if (d && (!best || d.length > best.length)) best = d;
+    }
+    return best;
+  }
+  // "10:00 - 11:20" with no am/pm: before 8 is afternoon.
+  function timeLoose(line) {
+    const t = timeRange(line);
+    if (t) return t;
+    const m = line.match(/\b(\d{1,2})[:h](\d{2})\s*(?:-|to)\s*(\d{1,2})[:h](\d{2})\b/i);
+    if (!m) return null;
+    let h1 = Number(m[1]), h2 = Number(m[3]);
+    if (h1 < 8) h1 += 12;
+    if (h2 < 8 || h2 < h1) h2 += 12;
+    const start = pad(h1) + ":" + m[2], end = pad(h2) + ":" + m[4];
+    return start < end && h2 < 24 ? { start, end, index: m.index, length: m[0].length } : null;
+  }
+
+  function parseGeneric(text) {
+    const lines = clean(text).split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const meetings = [];
+    let course = { code: "", title: "", section: "" };
+    for (const line of lines) {
+      const t = timeLoose(line);
+      const code = line.match(RE_CODE_ANY);
+      // A code starts a new course when it leads the line or the line has no time (rooms like "BA 1130" sit beside times).
+      if (code && (!t || code.index < 3)) {
+        const rest = line.slice(code.index + code[0].length);
+        const sec = rest.match(/^\s*[-–]?\s*((?:LEC|TUT|PRA|LAB|SEM)\s?\d{3,4}|\d{3})\b/i);
+        course = { code: `${code[1]} ${code[2]}`, title: "", section: sec ? sec[1].toUpperCase() : "" };
+      }
+      if (!t) continue;
+      const days = daysLoose(line.slice(0, t.index) + " " + line.slice(t.index + t.length));
+      if (!days || !days.length) continue;
+      const type = TYPES.find((ty) => new RegExp("\\b" + ty + "\\b", "i").test(line)) ||
+        (/\bLEC\d*\b/i.test(line) ? "Lecture" : /\bTUT\d*\b/i.test(line) ? "Tutorial" : /\b(LAB|PRA)\d*\b/i.test(line) ? "Laboratory" : /\bSEM\d*\b/i.test(line) ? "Seminar" : "");
+      const lineSec = line.match(/\b((?:LEC|TUT|PRA|LAB|SEM)\s?\d{3,4})\b/i);
+      const dates = line.match(RE_DATES);
+      meetings.push({
+        code: course.code, title: course.title, section: lineSec ? lineSec[1].toUpperCase().replace(" ", "") : course.section,
+        type: type === "Lab" ? "Laboratory" : type,
+        days, start: t.start, end: t.end, location: "",
+        from: dates ? parseDate(dates[1], dates[2], dates[3]) : null,
+        to: dates ? parseDate(dates[4], dates[5], dates[6]) : null,
+      });
+    }
+    return meetings;
+  }
+
+  // Minerva's layouts first, then the general reader.
+  // Both readers run; the one that finds more classes with a course code wins (Minerva on a tie).
+  function parseText(text) {
+    const a = parseMinerva(text), b = parseGeneric(text);
+    const score = (ms) => ms.filter((x) => x.code).length * 100 + ms.length;
+    return score(b) > score(a) ? b : a;
+  }
+
   // ---------- weekly grid (Minerva "Student Schedule by Day and Time") ----------
   // OCR loses columns, so this works from word positions: find the weekday headers,
   // put every word in the column under its header, rebuild each column's lines,
@@ -133,7 +216,10 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   }
+  const ABBR = { mon: 0, tue: 1, tues: 1, wed: 2, thu: 3, thur: 3, thurs: 3, fri: 4, sat: 5, sun: 6 };
   const bestDay = (t) => {
+    if (t in ABBR) return ABBR[t];
+    if (t.length < 5) return -1;
     let best = -1, dist = Infinity;
     DAY_NAMES.forEach((n, i) => { const x = lev(t, n); if (x < dist) { dist = x; best = i; } });
     return dist <= Math.max(2, Math.floor(DAY_NAMES[best].length / 2)) ? best : -1;
@@ -143,7 +229,7 @@
   // few names ("Tusarday"), so days are assigned by fuzzy match and then by left-to-right order.
   function findHeaders(words) {
     const cands = words.map((w) => ({ w, t: w.text.toLowerCase().replace(/[^a-z]/g, "") }))
-      .filter((c) => c.t.length >= 5 && c.t.length <= 12);
+      .filter((c) => (c.t.length >= 5 && c.t.length <= 12) || c.t in ABBR);
     let row = [];
     for (const c of cands) {
       const h = c.w.y1 - c.w.y0;
@@ -182,22 +268,25 @@
 
   const RE_GRID_CODE = /\b([A-Z]{4})\s*(\d{3}[A-Z]?\d?)\s*[-–—]\s*(\d{3})\b/;
 
-  function parseGridColumn(lines, day) {
+  const RE_GRID_CODE_ANY = /^\W{0,2}(?!(?:LEC|TUT|PRA|LAB|SEM)\s?\d)([A-Z]{2,4})(?:_[VO])?\s*-?\s*(\d[0-9A-Z]{2,4}?\d?[A-Z]{0,2}\d?)\b(?:\s*[-–—]?\s*((?:LEC|TUT|PRA|LAB|SEM)\s?\d{3,4}|\d{3}))?/;
+  function parseGridColumn(lines, day, re = RE_GRID_CODE) {
     const blocks = [];
     let cur = null;
     for (const raw of lines) {
       const line = clean(raw).replace(/\s+/g, " ").trim();
-      const code = line.match(RE_GRID_CODE);
+      const code = line.match(re);
       if (code) {
-        cur = { code: `${code[1]} ${code[2]}`, section: code[3], day, start: null, end: null, loc: [], makeup: false, perWeek: null };
+        cur = { code: `${code[1]} ${code[2]}`, section: code[3] || "", day, start: null, end: null, loc: [], makeup: false, perWeek: null };
         blocks.push(cur);
         continue;
       }
       if (!cur) continue;
       if (/make\s*-?\s*up/i.test(line)) { cur.makeup = true; continue; }
+      const sec = line.match(/^((?:LEC|TUT|PRA|LAB|SEM)\s?\d{3,4})\b/i);
+      if (sec && !cur.start) { if (!cur.section) cur.section = sec[1].toUpperCase().replace(" ", ""); continue; }
       const pw = line.match(/\b(\d)\s*times?\b/i);
       if (pw && !cur.start) cur.perWeek = Number(pw[1]);
-      const t = timeRange(line);
+      const t = re === RE_GRID_CODE ? timeRange(line) : timeLoose(line);
       if (t && !cur.start) { cur.start = t.start; cur.end = t.end; continue; }
       if (/times?\s+\d|hrs?\s*\/\s*wk|^\d{3,5}\b/i.test(line) && !cur.start) continue; // "3795 1 times 1 hr/wk"
       if (cur.start && line.length > 1) cur.loc.push(line);
@@ -221,7 +310,9 @@
       const col = cols.find((c) => xc >= c.from && xc < c.to);
       if (col) col.words.push(w);
     }
-    const all = cols.flatMap((c) => parseGridColumn(linesOf(c.words), c.day));
+    const colLines = cols.map((c) => ({ day: c.day, lines: linesOf(c.words) }));
+    let all = colLines.flatMap((c) => parseGridColumn(c.lines, c.day));
+    if (!all.length) all = colLines.flatMap((c) => parseGridColumn(c.lines, c.day, RE_GRID_CODE_ANY));
     // "Make up day" blocks show a weekday running another day's schedule; they aren't regular classes.
     const makeupDays = [...new Set(all.filter((b) => b.makeup).map((b) => b.day))];
     const blocks = all.filter((b) => !b.makeup);
@@ -271,20 +362,34 @@
     const dates = [];
     for (let d = from; d <= to; d = addDays(d, 1)) {
       if (off.has(d)) continue;
-      const effective = makeup.has(d) ? makeup.get(d) : dow(d);
-      if (meeting.days.includes(effective)) dates.push(d);
+      const effective = makeup.has(d) ? [].concat(makeup.get(d)) : [dow(d)];
+      if (effective.some((e) => meeting.days.includes(e))) dates.push(d);
     }
     return dates;
   }
 
   // ---------- iCalendar ----------
-  const TZ = "America/Toronto";
-  const VTIMEZONE = [
-    "BEGIN:VTIMEZONE", `TZID:${TZ}`,
-    "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0400", "TZNAME:EDT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
-    "BEGIN:STANDARD", "TZOFFSETFROM:-0400", "TZOFFSETTO:-0500", "TZNAME:EST", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD",
-    "END:VTIMEZONE",
-  ];
+  // Standard and daylight UTC offsets for Canadian zones (Regina has no daylight time).
+  const ZONES = {
+    "America/St_Johns": ["-0330", "-0230", "NST", "NDT"],
+    "America/Halifax": ["-0400", "-0300", "AST", "ADT"],
+    "America/Toronto": ["-0500", "-0400", "EST", "EDT"],
+    "America/Winnipeg": ["-0600", "-0500", "CST", "CDT"],
+    "America/Regina": ["-0600", null, "CST", null],
+    "America/Edmonton": ["-0700", "-0600", "MST", "MDT"],
+    "America/Vancouver": ["-0800", "-0700", "PST", "PDT"],
+  };
+  const DEFAULT_TZ = "America/Toronto";
+  const tzOf = (term) => (term && ZONES[term.tz] ? term.tz : DEFAULT_TZ);
+  function vtimezone(tz) {
+    const [std, dst, sn, dn] = ZONES[tz];
+    const out = ["BEGIN:VTIMEZONE", `TZID:${tz}`];
+    if (dst) out.push("BEGIN:DAYLIGHT", `TZOFFSETFROM:${std}`, `TZOFFSETTO:${dst}`, `TZNAME:${dn}`, "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
+      "BEGIN:STANDARD", `TZOFFSETFROM:${dst}`, `TZOFFSETTO:${std}`, `TZNAME:${sn}`, "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD");
+    else out.push("BEGIN:STANDARD", `TZOFFSETFROM:${std}`, `TZOFFSETTO:${std}`, `TZNAME:${sn}`, "DTSTART:19700101T000000", "END:STANDARD");
+    out.push("END:VTIMEZONE");
+    return out;
+  }
   const icsDate = (d, hm) => d.replace(/-/g, "") + "T" + hm.replace(":", "") + "00";
   const icsEsc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
   function fold(line) {
@@ -303,8 +408,9 @@
   // One VEVENT per class meeting (simple and reliable across Google, Apple and Outlook).
   function buildIcs(meetings, term, opts = {}) {
     const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const TZ = tzOf(term);
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GradeKit//Schedule Export//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-      `X-WR-CALNAME:${icsEsc(opts.calendarName || term.school + " " + term.label)}`, `X-WR-TIMEZONE:${TZ}`, ...VTIMEZONE];
+      `X-WR-CALNAME:${icsEsc(opts.calendarName || term.school + " " + term.label)}`, `X-WR-TIMEZONE:${TZ}`, ...vtimezone(TZ)];
     let n = 0;
     meetings.forEach((m, i) => {
       for (const d of occurrences(m, term)) {
@@ -328,6 +434,7 @@
   // Events in Google Calendar API format (for the optional direct "Add to Google Calendar" button).
   function googleEvents(meetings, term) {
     const out = [];
+    const TZ = tzOf(term);
     for (const m of meetings) for (const d of occurrences(m, term)) {
       out.push({
         summary: eventTitle(m),
@@ -340,7 +447,49 @@
     return out;
   }
 
-  const Schedule = { parseMinerva, parseGrid, occurrences, buildIcs, googleEvents, addDays, dow };
+
+  // ---------- terms for any school ----------
+  const PROVINCE_TZ = { NL: "America/St_Johns", NS: "America/Halifax", NB: "America/Halifax", PE: "America/Halifax", QC: "America/Toronto", ON: "America/Toronto", MB: "America/Winnipeg", SK: "America/Regina", AB: "America/Edmonton", BC: "America/Vancouver" };
+  function easter(y) { // Gregorian computus
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return `${y}-${pad(month)}-${pad(day)}`;
+  }
+  function nthMonday(y, month, n) {
+    let d = `${y}-${pad(month)}-01`;
+    while (dow(d) !== "MO") d = addDays(d, 1);
+    return addDays(d, 7 * (n - 1));
+  }
+  // Statutory holidays when universities in the province close, between start and end.
+  function statHolidays(prov, start, end) {
+    const out = [];
+    for (let y = Number(start.slice(0, 4)); y <= Number(end.slice(0, 4)); y++) {
+      const gf = addDays(easter(y), -2);
+      const list = [
+        { date: `${y}-01-01`, why: "New Year's Day" },
+        { date: gf, why: "Good Friday" },
+        { date: nthMonday(y, 9, 1), why: "Labour Day" },
+        { date: nthMonday(y, 10, 2), why: "Thanksgiving" },
+        { date: `${y}-07-01`, why: "Canada Day" },
+      ];
+      const feb = { ON: "Family Day", BC: "Family Day", AB: "Family Day", SK: "Family Day", NB: "Family Day", MB: "Louis Riel Day", NS: "Heritage Day", PE: "Islander Day" }[prov];
+      if (feb) list.push({ date: nthMonday(y, 2, 3), why: feb });
+      if (prov === "QC") list.push({ date: addDays(easter(y), 1), why: "Easter Monday" }, { date: `${y}-06-24`, why: "Fête nationale" });
+      let vic = `${y}-05-24`; while (dow(vic) !== "MO") vic = addDays(vic, -1);
+      list.push({ date: vic, why: prov === "QC" ? "Journée nationale des patriotes" : "Victoria Day" });
+      out.push(...list.filter((h) => h.date >= start && h.date <= end));
+    }
+    return out.sort((a, b) => (a.date < b.date ? -1 : 1));
+  }
+  // A term from dates the student types in: first and last day of classes, an optional reading week.
+  function customTerm({ school = "My school", province = "ON", start, end, breakFrom, breakTo }) {
+    const noClasses = statHolidays(province, start, end);
+    if (breakFrom) noClasses.push({ from: breakFrom, to: breakTo && breakTo >= breakFrom ? breakTo : breakFrom, why: "Reading week" });
+    return { id: "custom-" + start, school, label: `${start.slice(0, 4)} term`, tz: PROVINCE_TZ[province] || DEFAULT_TZ, start, end, noClasses, makeup: [] };
+  }
+
+  const Schedule = { parseMinerva, parseGeneric, parseText, parseGrid, occurrences, buildIcs, googleEvents, addDays, dow, statHolidays, customTerm, easter, PROVINCE_TZ };
   if (typeof module !== "undefined" && module.exports) module.exports = Schedule;
   else root.Schedule = Schedule;
 })(typeof window !== "undefined" ? window : globalThis);

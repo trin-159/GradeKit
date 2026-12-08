@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account | GradeKit</title>
+<meta name="description" content="Sign in to GradeKit with your email to keep your grades on every device.">
+<link rel="canonical" href="https://gradekit.org/account/">
+<meta property="og:title" content="Your account | GradeKit">
+<meta property="og:description" content="Sign in to GradeKit with your email to keep your grades on every device.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gradekit.org/account/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%235c3d24'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f7ecdc' stroke-width='2'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-weight='700' font-size='12' text-anchor='middle' fill='%23f7ecdc'%3EA+%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#5c3d24">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="/style.css?v=090cdbdc">
+<script>if(/access_token=|error_description=/.test(location.hash)&&location.pathname!=="/account/")location.replace("/account/"+location.hash)</script>
+
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" aria-hidden="true">A+</span>GradeKit</a>
+  <nav class="nav" aria-label="Main">
+    <a href="/gpa/">GPA</a>
+    <a href="/final-grade-calculator/">Final grade</a>
+    <a class="hide-sm" href="/weighted-grade-calculator/">Weighted grade</a>
+    <a class="hide-sm" href="/r-score-calculator/">R-score</a>
+    <a href="/schedule-to-calendar/">Schedule</a>
+    <a class="account-link" href="/account/" aria-current="page">Account</a>
+  </nav>
+</div></header>
+<main class="wrap" id="main">
+<h1>Your account</h1>
+<p class="lede">Every calculator works without an account. Sign in with your email to keep your grades on your phone and laptop. No password: we email you a link.</p>
+<div class="card auth-box" id="auth">
+  <div id="auth-off"><p><strong>Accounts open soon.</strong> Until then, your grades stay saved in this browser.</p></div>
+  <div id="auth-out" hidden>
+    <form id="signin-form">
+      <div class="field"><label for="signin-email">Email</label><input id="signin-email" type="email" autocomplete="email" required placeholder="you@mail.mcgill.ca"></div>
+      <button class="btn primary" id="signin-btn" type="submit">Email me a sign-in link</button>
+      <p class="msg" id="signin-msg" aria-live="polite"></p>
+    </form>
+  </div>
+  <div id="auth-in" hidden>
+    <p>Signed in as <strong id="auth-email"></strong></p>
+    <p class="hint" id="sync-state"></p>
+    <div class="btn-row">
+      <button class="btn primary" id="save-btn" type="button">Save this browser's grades to my account</button>
+      <button class="btn" id="load-btn" type="button">Load my saved grades here</button>
+    </div>
+    <p class="msg" id="sync-msg" aria-live="polite"></p>
+    <div class="btn-row"><button class="btn" id="signout-btn" type="button">Sign out</button></div>
+  </div>
+</div>
+<p class="source" style="margin-top:18px">What we store is in the <a href="/privacy/">privacy policy</a>.</p>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
+  <div>© 2026 GradeKit</div>
+</div></footer>
+
+<script>window.GK_AUTH={"url":"https://gkruvqpxghpkhqikjuol.supabase.co","key":"sb_publishable_uhv25zw73rHe_cV79VcenQ_kBxsYHYG"}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/account.js?v=65ecb78d"></script>
+</body>
+</html>
