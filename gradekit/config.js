@@ -15,8 +15,8 @@ module.exports = {
   // Supabase > Project Settings > API. The anon key is meant to be public; never
   // put the service_role key here. Leave both empty and the account page says
   // accounts open soon.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://gkruvqpxghpkhqikjuol.supabase.co",
+  supabaseAnonKey: "sb_publishable_uhv25zw73rHe_cV79VcenQ_kBxsYHYG",
   // Date you last checked every school's scale against its official source.
   scalesCheckedOn: "December 2026",
 };
