@@ -240,3 +240,15 @@
 
   document.addEventListener("DOMContentLoaded", () => { initGpa(); initFinal(); initWeighted(); initR(); initSearch(); });
 })();
+
+// Stamp every result onto the slip when its value changes.
+(function () {
+  document.querySelectorAll(".result .big").forEach(function (el) {
+    var last = el.textContent;
+    new MutationObserver(function () {
+      if (el.textContent === last) return;
+      last = el.textContent;
+      el.classList.remove("stamped"); void el.offsetWidth; el.classList.add("stamped");
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+})();
