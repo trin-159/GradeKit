@@ -2,19 +2,35 @@
   "manifest_version": 3,
   "name": "GradeKit: GPA & Grade Calculator",
   "short_name": "GradeKit",
-  "version": "1.0.0",
-  "description": "GPA on your university's official scale, what you need on your final, and your current grade pulled straight from myCourses.",
+  "version": "1.0.1",
+  "description": "Work out your GPA, your current course grade, and what you need on the final exam.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "GradeKit",
-    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
-  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
-  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://mycourses2.mcgill.ca/d2l/lms/grades/my_grades/*"],
-      "js": ["mycourses.js"],
+      "matches": [
+        "https://mycourses2.mcgill.ca/d2l/lms/grades/my_grades/*"
+      ],
+      "js": [
+        "mycourses.js"
+      ],
       "run_at": "document_idle"
     }
   ]
