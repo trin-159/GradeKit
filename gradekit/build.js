@@ -76,7 +76,7 @@ ${[["/gpa/","GPA",""],["/final-grade-calculator/","Final grade",""],["/weighted-
 ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
-  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/guides/">Guides</a><a href="/fr/cote-r/">Cote R (français)</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+  <nav><a href="/">Home</a><a href="/gpa/">All universities</a><a href="/guides/">Guides</a><a href="/fr/cote-r/">Cote R (français)</a><a href="/about/">About</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></nav>
   <div>Free calculators for students. Unofficial estimates only: your registrar's numbers are the final word.</div>
   <div>© ${new Date().getFullYear()} ${esc(cfg.siteName)}</div>
 </div></footer>
@@ -510,6 +510,25 @@ fs.writeFileSync(path.join(OUT, "404.html"), layout({
   urlPath: "/404", title: "Page not found", description: "Page not found", scripts: false,
   body: `<h1>Page not found</h1><p class="lede">That page doesn't exist. Try the <a href="/">home page</a>.</p>`,
 }));
+
+// ---------- Support ----------
+write("/support/", layout({
+  urlPath: "/support/", title: `Support | ${cfg.siteName}`, description: `Get help with ${cfg.siteName}'s calculators, schedule tool and Chrome extension.`, scripts: false,
+  body: `<div class="prose"><h1>Support</h1>
+<p>Something wrong, a school missing, or a grade that doesn't match your transcript? Email <a href="mailto:${cfg.contactEmail}">${cfg.contactEmail}</a> and include your school and what you entered. I usually reply within two days.</p>
+<h2>Chrome extension</h2>
+<ul>
+<li><strong>myCourses didn't fill in my grades.</strong> Open a course's <em>Grades</em> page in myCourses (mycourses2.mcgill.ca), wait for it to load, then open GradeKit. Only that page is read.</li>
+<li><strong>My weights look wrong.</strong> Instructors set up gradebooks differently. Edit any row in the popup; your changes are saved in your browser.</li>
+<li><strong>How do I remove my data?</strong> Uninstall the extension. Everything it saved is stored only in your browser and is deleted with it.</li>
+</ul>
+<h2>Calculators and schedule tool</h2>
+<ul>
+<li>GPA results use each school's published scale, linked on its page. Your transcript is the official number.</li>
+<li>The schedule tool reads screenshots in your browser. If it misses a class, add or fix it in step 3 before exporting.</li>
+</ul>
+<p>Privacy details are in the <a href="/privacy/">privacy policy</a>.</p></div>`,
+}), "0.3");
 
 // ---------- Account ----------
 write("/account/", layout({
