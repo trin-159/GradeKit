@@ -164,7 +164,7 @@
         <td><input type="text" class="name" placeholder="e.g. Midterm" aria-label="Assessment" value="${(d.name ?? "").replace(/"/g, "&quot;")}"></td>
         <td><input type="number" class="score" inputmode="decimal" step="any" placeholder="%" aria-label="Score (%)" value="${d.score ?? ""}"></td>
         <td><input type="number" class="weight" inputmode="decimal" step="any" placeholder="%" aria-label="Weight (%)" value="${d.weight ?? ""}"></td>
-        <td><button type="button" class="icon-btn remove" aria-label="${fr ? "Retirer" : "Remove"}">×</button></td>`;
+        <td><button type="button" class="icon-btn remove" aria-label="Remove">×</button></td>`;
       tbody.appendChild(tr);
     }
     function compute() {
